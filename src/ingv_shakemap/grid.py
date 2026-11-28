@@ -30,6 +30,7 @@ import io
 import math
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Final, Literal
@@ -137,6 +138,38 @@ class ShakeGrid:
             raise GridError(f"no {name!r} column; the grid has {', '.join(self.fields)}")
         return self.values[:, :, self.fields[name].index]
 
+    def points(self) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
+        """Longitude and latitude of every grid point, each ``(nlat, nlon)``.
+
+        Laid out as :meth:`column`: north row first, longitude growing along a
+        row. ``.ravel()`` gives the order of the file's rows, where point
+        ``row * nlon + col`` is ``[row, col]`` here.
+        """
+        cols, rows = np.meshgrid(np.arange(self.nlon), np.arange(self.nlat))
+        lons = np.asarray(self.lon_min + cols * self.lon_step, dtype=np.float64)
+        lats = np.asarray(self.lat_max - rows * self.lat_step, dtype=np.float64)
+        return lons, lats
+
+    def index_of(
+        self, longitudes: npt.ArrayLike, latitudes: npt.ArrayLike
+    ) -> tuple[npt.NDArray[np.intp], npt.NDArray[np.intp], npt.NDArray[np.bool_]]:
+        """``(rows, cols, inside)`` of the grid point nearest to each position.
+
+        The point :meth:`sample` reads with ``nearest`` (it calls this), ties
+        rounding half to even. ``inside`` is false for a position outside the
+        grid or not finite; its row and column are then -1, which NumPy would
+        read as the last one: index with ``rows[inside], cols[inside]``.
+        """
+        lon = np.asarray(longitudes, dtype=float)
+        lat = np.asarray(latitudes, dtype=float)
+        lon, lat = np.broadcast_arrays(lon, lat)
+        col = np.rint((lon - self.lon_min) / self.lon_step)
+        row = np.rint((self.lat_max - lat) / self.lat_step)
+        inside = (col >= 0) & (col < self.nlon) & (row >= 0) & (row < self.nlat)
+        rows = np.where(inside, row, -1).astype(np.intp)
+        cols = np.where(inside, col, -1).astype(np.intp)
+        return rows, cols, inside
+
     def sample(
         self,
         name: str,
@@ -156,16 +189,15 @@ class ShakeGrid:
         lon = np.asarray(longitudes, dtype=float)
         lat = np.asarray(latitudes, dtype=float)
         lon, lat = np.broadcast_arrays(lon, lat)
-        x = (lon - self.lon_min) / self.lon_step
-        y = (self.lat_max - lat) / self.lat_step
         out = np.full(lon.shape, np.nan)
         if method == "nearest":
-            col, row = np.rint(x), np.rint(y)
-            inside = (col >= 0) & (col < self.nlon) & (row >= 0) & (row < self.nlat)
-            out[inside] = grid[row[inside].astype(int), col[inside].astype(int)]
+            rows, cols, inside = self.index_of(lon, lat)
+            out[inside] = grid[rows[inside], cols[inside]]
             return out
         if method != "bilinear":
             raise GridError(f"unknown method {method!r}: nearest or bilinear")
+        x = (lon - self.lon_min) / self.lon_step
+        y = (self.lat_max - lat) / self.lat_step
         eps = 1e-9
         inside = (x >= -eps) & (x <= self.nlon - 1 + eps) & (y >= -eps) & (y <= self.nlat - 1 + eps)
         xi, yi = x[inside], y[inside]
@@ -189,6 +221,16 @@ class ShakeGrid:
         """An acceleration column (``PGA``, ``PSA03``...) at many positions, in **g**."""
         return self.sample(name, longitudes, latitudes, method=method) / self._g_divisor(name)
 
+    def require_g(self, name: str = "PGA") -> None:
+        """Raise :class:`GridError` unless column ``name`` exists and reads in g.
+
+        The check :meth:`sample_g` makes, without sampling: for refusing a grid
+        as soon as it is parsed.
+        """
+        if name not in self.fields:
+            raise GridError(f"no {name!r} column; the grid has {', '.join(self.fields)}")
+        self._g_divisor(name)
+
     def _g_divisor(self, name: str) -> float:
         units = self.fields[name].units
         if units in PERCENT_G:
@@ -196,6 +238,33 @@ class ShakeGrid:
         if units == "g":
             return 1.0
         raise GridError(f"{name} in {units!r}: expected percent of g or g")
+
+
+def shaken_points[K](
+    grid: ShakeGrid,
+    points: Sequence[tuple[K, float, float]],
+    min_pga_g: float,
+    *,
+    method: Literal["nearest", "bilinear"] = "nearest",
+) -> list[tuple[K, float]]:
+    """``(key, PGA in g)`` of the points shaken at least ``min_pga_g``, in input order.
+
+    ``points`` are ``(key, longitude, latitude)``: the centres of your cells,
+    your stations, your landslides, with whatever key you use for them. A
+    point outside the grid is not shaken. ``min_pga_g`` is yours to choose: the
+    library has no default for it.
+
+    Raises :class:`GridError` if the grid has no ``PGA`` column or it is not
+    in percent of g or g (never with no points: nothing is read then).
+    """
+    if not points:
+        return []
+    lons = np.fromiter((p[1] for p in points), dtype=float, count=len(points))
+    lats = np.fromiter((p[2] for p in points), dtype=float, count=len(points))
+    pga = grid.sample_g("PGA", lons, lats, method=method)
+    # NaN outside the grid: the comparison is false, the point is left out.
+    shaken = np.flatnonzero(pga >= min_pga_g)
+    return [(points[int(i)][0], float(pga[i])) for i in shaken]
 
 
 def _float(value: str | None) -> float | None:
@@ -297,4 +366,12 @@ def _parse(xml: bytes) -> ShakeGrid:
     )
 
 
-__all__ = ["PERCENT_G", "GridError", "GridEvent", "GridField", "ShakeGrid", "parse_grid"]
+__all__ = [
+    "PERCENT_G",
+    "GridError",
+    "GridEvent",
+    "GridField",
+    "ShakeGrid",
+    "parse_grid",
+    "shaken_points",
+]

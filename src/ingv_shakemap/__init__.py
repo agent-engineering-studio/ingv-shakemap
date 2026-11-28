@@ -13,7 +13,7 @@ from ingv_shakemap.events import (
     shakemap_grid_url,
     shakemap_product_url,
 )
-from ingv_shakemap.grid import GridEvent, GridField, ShakeGrid, parse_grid
+from ingv_shakemap.grid import GridEvent, GridField, ShakeGrid, parse_grid, shaken_points
 from ingv_shakemap.products import (
     GroundMotionSummary,
     MapRun,
@@ -47,4 +47,5 @@ __all__ = [
     "parse_stations",
     "shakemap_grid_url",
     "shakemap_product_url",
+    "shaken_points",
 ]

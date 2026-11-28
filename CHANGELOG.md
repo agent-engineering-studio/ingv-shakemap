@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-28
+
+### Added
+
+- `shaken_points(grid, points, min_pga_g, *, method="nearest")`: the
+  `(key, PGA in g)` of the points shaken at least `min_pga_g`, in one NumPy
+  call. `points` are `(key, longitude, latitude)` with the caller's own keys;
+  a point outside the grid is not shaken; the threshold has no default. Moved
+  from Limen (`celle_scosse`), with a parity test against Limen's code.
+- `ShakeGrid.points()`: the longitude and latitude of every grid point, each
+  `(nlat, nlon)` like `column`.
+- `ShakeGrid.index_of(longitudes, latitudes)` → `(rows, cols, inside)`: the
+  nearest grid point of many positions, the one `sample` reads (which now
+  calls it), ties to even. Both replace code Limen's co-seismic backtest wrote
+  by hand, with parity tests against it.
+- `ShakeGrid.require_g(name="PGA")`: raises `GridError` unless the column
+  exists and is in percent of g or g, to refuse a grid as soon as it is parsed.
+- A test that the package imports neither a sister library nor Limen.
+
 ### Changed
 
 - Documentation site built with [Zensical](https://zensical.org) instead of
