@@ -225,6 +225,9 @@ ingv = IngvClient(send=send)
 | `parse_grid(xml)` → `ShakeGrid` | pure parser; raises only `GridError` |
 | `ShakeGrid.pga_g` / `.pgv_cm_s` / `.mmi` / `.value_at` | values at a point |
 | `ShakeGrid.sample` / `.sample_g` | values at many points, nearest or bilinear |
+| `shaken_points(grid, points, min_pga_g)` | `(key, PGA in g)` of your points shaken at least a threshold you choose |
+| `ShakeGrid.require_g(name="PGA")` | `GridError` unless the column reads in g |
+| `ShakeGrid.points()` / `.index_of(lons, lats)` | the coordinates of every grid point; the nearest grid point of your positions |
 | `ShakeGrid.column` / `.bbox` | the whole grid as arrays |
 | `parse_info(json)`, `parse_stations(json)` | pure parsers of `info.json` and `stationlist.json` |
 | `ShakeGrid.event`, `.map_status`, `.version`, `.process_time`, `.fields` | the map's metadata |
