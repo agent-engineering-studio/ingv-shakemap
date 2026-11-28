@@ -1,23 +1,35 @@
 [project]
 site_name = "ingv-shakemap"
-site_description = "Async Python client for INGV earthquakes and ShakeMap grids: FDSN events, grid.xml parsing, ground shaking (PGA, PGV, MMI) at any point"
+site_description = "INGV earthquakes and ShakeMap ground shaking (PGA, PGV, MMI) at any point in Italy, with how far each value can be trusted"
 site_url = "https://agentengineering.it/ingv-shakemap/"
 repo_url = "https://github.com/agent-engineering-studio/ingv-shakemap"
 repo_name = "agent-engineering-studio/ingv-shakemap"
 edit_uri = "edit/main/docs/"
-copyright = "Code Apache-2.0. Earthquake data and ShakeMaps © INGV (terremoti.ingv.it data under CC BY 4.0)."
+copyright = "Code Apache-2.0. Earthquake data and ShakeMaps © INGV (terremoti.ingv.it data under CC BY 4.0). Municipalities from GeoNames (CC BY 4.0)."
 exclude_docs = """
 make_images.py
+make_trust_images.py
 """
 nav = [
   { "Home" = "index.md" },
+  { "Examples" = "examples.md" },
+  { "Benchmark" = "benchmark.md" },
+  { "Roadmap" = "roadmap.md" },
   { "API reference" = [
     { "Client" = "api/client.md" },
     { "ShakeMap grid" = "api/grid.md" },
     { "ShakeMap products" = "api/products.md" },
     { "Events (FDSN)" = "api/events.md" },
+    { "How far to trust a value" = "api/trust.md" },
+    { "Municipalities" = "api/places.md" },
+    { "Keeping the versions" = "api/store.md" },
+    { "Facts (for tools and models)" = "api/facts.md" },
+    { "Checking a text" = "api/check.md" },
+    { "MCP server" = "api/mcp.md" },
+    { "Command line" = "api/cli.md" },
     { "Errors" = "api/errors.md" },
   ] },
+  { "Riuso nella PA" = "riuso.md" },
   { "Changelog" = "changelog.md" },
   { "Contributing" = "contributing.md" },
 ]

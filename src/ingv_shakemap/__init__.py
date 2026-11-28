@@ -2,6 +2,7 @@
 
 from importlib.metadata import version
 
+from ingv_shakemap.check import Misquote, check_text
 from ingv_shakemap.client import IngvClient
 from ingv_shakemap.errors import GridError, IngvError
 from ingv_shakemap.events import (
@@ -13,7 +14,15 @@ from ingv_shakemap.events import (
     shakemap_grid_url,
     shakemap_product_url,
 )
+from ingv_shakemap.facts import (
+    Facts,
+    describe,
+    history_facts,
+    revision_facts,
+    shaking_facts,
+)
 from ingv_shakemap.grid import GridEvent, GridField, ShakeGrid, parse_grid, shaken_points
+from ingv_shakemap.places import Place, find_place, places
 from ingv_shakemap.products import (
     GroundMotionSummary,
     MapRun,
@@ -22,6 +31,8 @@ from ingv_shakemap.products import (
     parse_info,
     parse_stations,
 )
+from ingv_shakemap.store import ShakeMapStore, fetch, is_newer, version_key
+from ingv_shakemap.trust import Trust, distance_km, nearest_stations, trust_at
 
 __version__ = version("ingv-shakemap")
 
@@ -29,6 +40,7 @@ __all__ = [
     "FDSN_EVENT_URL",
     "ITALY",
     "Event",
+    "Facts",
     "GridError",
     "GridEvent",
     "GridField",
@@ -36,16 +48,33 @@ __all__ = [
     "IngvClient",
     "IngvError",
     "MapRun",
+    "Misquote",
+    "Place",
     "ShakeGrid",
     "ShakeMapInfo",
+    "ShakeMapStore",
     "Station",
+    "Trust",
     "__version__",
+    "check_text",
+    "describe",
+    "distance_km",
     "event_query",
+    "fetch",
+    "find_place",
+    "history_facts",
+    "is_newer",
+    "nearest_stations",
     "parse_events",
     "parse_grid",
     "parse_info",
     "parse_stations",
+    "places",
+    "revision_facts",
     "shakemap_grid_url",
     "shakemap_product_url",
     "shaken_points",
+    "shaking_facts",
+    "trust_at",
+    "version_key",
 ]

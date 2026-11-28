@@ -28,3 +28,46 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest --cov --cov-report=term-missing
       - run: uv build
+
+  publiccode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: italia/publiccode-parser-action@v1
+        with:
+          publiccode: publiccode.yml
+          no-network: true
+
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run python -m benchmarks.run --check
+      - run: uv run python -m benchmarks.faithful --check
+
+  notebooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked --group examples
+      - name: Every offline notebook runs (04 needs the network)
+        working-directory: notebooks
+        run: uv run --group examples jupyter nbconvert --to notebook --execute --output-dir /tmp/run 01_*.ipynb 02_*.ipynb 03_*.ipynb
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The three images build
+        run: docker compose --profile app --profile notebooks --profile tools build
