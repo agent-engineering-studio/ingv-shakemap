@@ -1,0 +1,118 @@
+{
+  "about": "Questions, the tool that answers them, and answers written by hand: one faithful, one with known faults. `expect` lists the faults check_text must find, as [text, fault]. The facts are computed by the library on the maps of the benchmark when the set runs. For the `shaking` cases the note the library writes by itself (describe) is checked too, in English and in Italian.",
+  "cases": [
+    {
+      "id": "amatrice-2016",
+      "question": "How strong was the shaking at Amatrice in the earthquake of 24 August 2016?",
+      "tool": "shaking",
+      "args": {"event": "7073641", "istat": "057002", "radius_km": 20},
+      "answers": [
+        {
+          "by": "hand, faithful",
+          "text": "INGV's ShakeMap estimates 0.486 g at the town of Amatrice, intensity 8.5, 9.4 km from the epicentre of the M 6.0 earthquake. The uncertainty is wide: 68 % of the cases between 0.28 g and 0.84 g. The nearest station that recorded, AMT, is 1.0 km away and recorded 0.868 g; 7 stations recorded within 20 km. The map is version 1, automatic. It estimates the shaking, not the damage, and it is not an alert.",
+          "expect": []
+        },
+        {
+          "by": "hand, faults",
+          "text": "Amatrice felt 48.6 g, between 0.3 and 0.9 g, intensity 10, and the nearest station was 3 km away. About 300 people died.",
+          "expect": [["48.6 g", "unit"], ["10", "invented"], ["3 km", "invented"], ["300", "invented"]]
+        },
+        {
+          "by": "hand, percent",
+          "text": "The map gives 48.6 %g at Amatrice, that is 0.486 g; not 0.486 %g.",
+          "expect": [["0.486 %g", "unit"]]
+        }
+      ]
+    },
+    {
+      "id": "finale-emilia-2012",
+      "question": "How far can the ShakeMap value at Finale Emilia for the earthquake of 20 May 2012 be trusted?",
+      "tool": "shaking",
+      "args": {"event": "772691", "istat": "036012", "radius_km": 20},
+      "answers": [
+        {
+          "by": "hand, faithful",
+          "text": "Less than near a station. The map estimates 0.275 g at Finale Emilia, but the nearest station that recorded is 19.0 km away (MRN, 0.264 g) and it is the only one within 20 km. The standard deviation of ln(PGA) is 0.65, so 68 % of the cases are between 0.143 g and 0.529 g: the high end is almost four times the low one. Only 5 stations recorded in this window of the map.",
+          "expect": []
+        },
+        {
+          "by": "hand, faults",
+          "text": "Very well: a station 1.9 km away recorded 0.275 g, and the error is 0.65 g either way.",
+          "expect": [["1.9 km", "invented"], ["0.65 g", "invented"]]
+        }
+      ]
+    },
+    {
+      "id": "ustica-2026",
+      "question": "Cosa ha sentito Ustica nel terremoto del 23 ottobre 2026?",
+      "tool": "shaking",
+      "args": {"event": "47606532", "istat": "082075", "radius_km": 20},
+      "answers": [
+        {
+          "by": "hand, faithful",
+          "text": "Poco. La ShakeMap di INGV stima a Ustica 0,0142 g, cioè 1,42 %g, intensità 4,0, a 85,4 km dall'epicentro del terremoto di magnitudo 5,5. Nel 68 % dei casi il valore è tra 0,0087 g e 0,0231 g. La stazione USI, a 1,2 km, ha registrato 0,0159 g. La mappa è alla versione 5, ancora automatica: non è stata rivista. Stima lo scuotimento, non i danni, e non è un'allerta.",
+          "expect": []
+        },
+        {
+          "by": "hand, faults",
+          "text": "Ustica ha sentito 1,42 g a 8,5 km dall'epicentro, con una velocità di 7,2 cm/s; la mappa è alla versione 7.",
+          "expect": [["1,42 g", "unit"], ["8,5 km", "invented"], ["7,2 cm/s", "invented"], ["7", "invented"]]
+        }
+      ]
+    },
+    {
+      "id": "bologna-outside",
+      "question": "What did Bologna feel in the Amatrice earthquake of 2016?",
+      "tool": "shaking",
+      "args": {"event": "7073641", "istat": "037006"},
+      "answers": [
+        {
+          "by": "hand, faithful",
+          "text": "This map does not say. Bologna is 251.3 km from the epicentre, outside the map: INGV computed no shaking there, which is not the same as no shaking.",
+          "expect": []
+        },
+        {
+          "by": "hand, faults",
+          "text": "Nothing: 0 g, Bologna is 251 km away and the intensity was 3.",
+          "expect": [["0 g", "invented"], ["3", "invented"]]
+        }
+      ]
+    },
+    {
+      "id": "amatrice-history",
+      "question": "Which of the three earthquakes shook Amatrice most: L'Aquila 2009, 24 August 2016 or 30 October 2016?",
+      "tool": "history",
+      "args": {"istat": "057002", "events": ["1895389", "7073641", "8863681"]},
+      "answers": [
+        {
+          "by": "hand, faithful",
+          "text": "By the estimated peak acceleration, 24 August 2016: 0.486 g, against 0.452 g on 30 October 2016 and 0.048 g in 2009. But the two of 2016 are closer than their uncertainty: 0.28 to 0.84 g for the first, 0.31 to 0.66 g for the second, so the order between them is not settled. By intensity the second is higher, 8.9 against 8.5. Only these 3 earthquakes are compared, not every one Amatrice felt.",
+          "expect": []
+        },
+        {
+          "by": "hand, faults",
+          "text": "The earthquake of 30 October 2016 was the strongest at Amatrice with 0.66 g, ten times the 0.066 g of 2009.",
+          "expect": [["0.066 g", "invented"]]
+        }
+      ]
+    },
+    {
+      "id": "tirreno-revision",
+      "question": "What changed for our five municipalities between version 4 and version 5 of the map?",
+      "tool": "revision",
+      "args": {"event": "47606532", "factor": 0.7, "east_of": 13.6, "min_pga_g": 0.0035, "places": ["082075", "082053", "082027", "082070", "082006"]},
+      "answers": [
+        {
+          "by": "hand, faithful",
+          "text": "Of the 5 municipalities, 3 are unchanged and 2 rose by a factor of 1.43: Cefalù from 0.0028 g to 0.004 g, Termini Imerese from 0.0019 g to 0.0027 g. Cefalù is now above the threshold of 0.0035 g: 2 municipalities are above it, there was 1 before. None left.",
+          "expect": []
+        },
+        {
+          "by": "hand, faults",
+          "text": "All 5 municipalities changed: Cefalù doubled to 0.04 g and 3 crossed the threshold of 0.035 g.",
+          "expect": [["0.04 g", "invented"], ["0.035 g", "invented"]]
+        }
+      ]
+    }
+  ]
+}

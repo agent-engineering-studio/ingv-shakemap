@@ -1,6 +1,6 @@
 [project]
 name = "ingv-shakemap"
-version = "0.3.0"
+version = "0.4.0"
 description = "Async Python client for INGV earthquakes and ShakeMap grids: FDSN events, grid.xml parsing, ground shaking (PGA, PGV, MMI) at any point"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -23,9 +23,18 @@ dependencies = [
     "numpy>=2.0",
 ]
 
+[project.optional-dependencies]
+# The MCP server (ingv-shakemap-mcp): the protocol, and its HTTP transport.
+mcp = ["mcp>=2.3"]
+
+[project.scripts]
+ingv-shakemap = "ingv_shakemap.cli:main"
+ingv-shakemap-mcp = "ingv_shakemap.mcp_server:main"
+
 [project.urls]
 Homepage = "https://github.com/agent-engineering-studio/ingv-shakemap"
 Issues = "https://github.com/agent-engineering-studio/ingv-shakemap/issues"
+Documentation = "https://agentengineering.it/ingv-shakemap/"
 Changelog = "https://github.com/agent-engineering-studio/ingv-shakemap/blob/main/CHANGELOG.md"
 
 [build-system]
@@ -34,11 +43,13 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "mcp>=2.3",
     "mypy>=1.13",
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
     "pytest-cov>=6.0",
     "ruff>=0.8",
+    "starlette>=0.40",
 ]
 
 docs = [
@@ -46,29 +57,44 @@ docs = [
     "mkdocstrings[python]>=0.26",
     "matplotlib>=3.8",
 ]
+# The page for a municipality (app/).
+app = ["starlette>=0.40", "uvicorn>=0.30"]
+# The example notebooks.
+examples = [
+    "ipykernel>=6.29",
+    "jupyterlab>=4.2",
+    "matplotlib>=3.8",
+    "nbconvert>=7.16",
+    "nbformat>=5.10",
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# The notebooks are written to be read top to bottom, not to pass a linter.
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "ARG", "PTH", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "docs/make_images.py" = ["E501"]
+"docs/make_trust_images.py" = ["E501"]
 "tests/**" = ["ARG", "B018"]
 
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "tests"]
+files = ["src", "tests", "app", "benchmarks", "tools"]
 warn_unused_ignores = true
 warn_redundant_casts = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-markers"
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 source = ["ingv_shakemap"]

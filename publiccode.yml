@@ -1,0 +1,86 @@
+# The card of ingv-shakemap for the software catalogue of Developers Italia.
+# Checked in CI with italia/publiccode-parser-action.
+publiccodeYmlVersion: "0"
+name: ingv-shakemap
+url: "https://github.com/agent-engineering-studio/ingv-shakemap.git"
+landingURL: "https://agentengineering.it/ingv-shakemap/"
+releaseDate: "2026-11-28"
+softwareVersion: "0.4.0"
+platforms: [web, linux, mac, windows]
+categories: [data-analytics, data-visualization]
+usedBy: []
+developmentStatus: beta
+softwareType: library
+intendedAudience:
+  scope: [environment, emergency-services, local-authorities, science-and-technology]
+  countries: [IT]
+description:
+  it:
+    shortDescription: Quanto ha tremato un Comune in un terremoto, dalle ShakeMap di INGV, e quanto fidarsi
+    longDescription: >
+      ingv-shakemap risponde a una domanda: quanto ha tremato il suolo in questo punto, in questo
+      terremoto? È una libreria Python che legge il catalogo dei terremoti e le mappe di
+      scuotimento (ShakeMap) che INGV pubblica dopo ogni terremoto significativo: accelerazione
+      di picco, velocità e intensità in ogni punto. Per ogni valore dice quanto ci si può fidare:
+      l'intervallo che lo contiene 68 volte su 100, la stazione più vicina che ha registrato, la
+      versione della mappa e se è ancora automatica. Confronta lo stesso punto in più terremoti,
+      conserva ogni versione di una mappa e dice cosa è cambiato tra due versioni. Con il
+      repository viene una pagina in italiano per un ente, con Bootstrap Italia: un Comune, un
+      terremoto, cosa ha sentito il centro abitato e il confronto con i terremoti precedenti. I
+      numeri sono verificati su un benchmark pubblico di cinque terremoti noti; dove INGV non ha
+      calcolato, la risposta è «non calcolato», mai zero. Non usa dati personali e non richiede
+      chiavi o account. Non è un sistema di allerta e non stima i danni: dopo un terremoto
+      valgono le indicazioni del Dipartimento della Protezione Civile e del Comune.
+    features:
+      - Terremoti del catalogo INGV e mappe di scuotimento, con accelerazione, velocità e intensità in un punto
+      - Quanto fidarsi del valore, con intervallo, stazione più vicina e versione della mappa
+      - Lo stesso punto in più terremoti, in ordine
+      - Le versioni di una mappa conservate, e cosa cambia tra due
+      - Pagina per l'ente con Bootstrap Italia, configurabile con variabili d'ambiente
+      - Riga di comando, server MCP e controllo dei numeri per gli assistenti
+      - Elenco dei 7.896 Comuni italiani con codice ISTAT
+    screenshots:
+      - docs/images/pga-light.png
+  en:
+    shortDescription: How strongly a municipality shook in an earthquake, from INGV's ShakeMaps, and how far to trust it
+    longDescription: >
+      ingv-shakemap answers one question: how strongly did the ground shake at this point, in
+      this earthquake? It is a Python library that reads the earthquake catalogue and the
+      ShakeMaps INGV publishes after every significant earthquake: peak acceleration, velocity
+      and intensity at any point. For every value it says how far it can be trusted: the range
+      that holds it 68 times out of 100, the nearest station that recorded, the version of the
+      map and whether it is still automatic. It compares one point across earthquakes, keeps
+      every version of a map and says what changed between two. The repository also has a page
+      in Italian for a public body, built with Bootstrap Italia: one municipality, one
+      earthquake, what the town felt and how it compares with the earthquakes before. The
+      numbers are checked on a public benchmark of five known earthquakes; where INGV computed
+      nothing, the answer is "not computed", never zero. It uses no personal data and needs no
+      key or account. It is not an alert system and estimates no damage: after an earthquake
+      follow the Civil Protection Department and the municipality.
+    features:
+      - Earthquakes of the INGV catalogue and ShakeMaps, with acceleration, velocity and intensity at a point
+      - How far to trust the value, with its range, the nearest station and the version of the map
+      - One point across several earthquakes, ranked
+      - Every version of a map kept, and what changes between two
+      - A page for public bodies with Bootstrap Italia, set up with environment variables
+      - A command line, an MCP server and a check of the numbers for assistants
+      - The 7,896 Italian municipalities with their ISTAT code
+    screenshots:
+      - docs/images/pga-light.png
+organisation:
+  name: Agent Engineering Studio
+  uri: "https://github.com/agent-engineering-studio"
+legal:
+  license: Apache-2.0
+  mainCopyrightOwner: Agent Engineering Studio
+maintenance:
+  type: community
+  contacts:
+    - name: Giuseppe Zileni
+localisation:
+  localisationReady: true
+  availableLanguages: [it, en]
+IT:
+  countryExtensionVersion: "1.0"
+  riuso:
+    codiceIPA: ""   # empty until the software belongs to a public administration

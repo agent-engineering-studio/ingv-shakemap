@@ -1,0 +1,36 @@
+# The known earthquakes of the benchmark. Each is a window of the ShakeMap
+# INGV published (grid, uncertainty, stations, info), downloaded on
+# 28 November 2026 and cropped by tools/crop_shakemap.py into maps/<id>/.
+# `window` is west, south, east, north. `places` are ISTAT codes of
+# municipalities inside the window: what the library reads at each is frozen
+# in results.json.
+
+[[event]]
+id = "1895389"
+name = "L'Aquila, 6 April 2009, Mw 6.1"
+window = [13.0, 42.0, 13.8, 42.7]
+places = ["066049", "057002", "066044"]
+
+[[event]]
+id = "772691"
+name = "Emilia, 20 May 2012, Mw 5.8"
+window = [10.8, 44.45, 11.6, 45.1]
+places = ["036012", "036022", "037006"]
+
+[[event]]
+id = "7073641"
+name = "Accumoli and Amatrice, 24 August 2016, Mw 6.0"
+window = [12.85, 42.3, 13.65, 43.0]
+places = ["057002", "057001", "054035", "066049"]
+
+[[event]]
+id = "8863681"
+name = "Norcia, 30 October 2016, Mw 6.5"
+window = [12.85, 42.3, 13.65, 43.0]
+places = ["057002", "057001", "054035", "066049"]
+
+[[event]]
+id = "47606532"
+name = "Southern Tyrrhenian Sea, 23 October 2026, Mw 5.5"
+window = [13.0, 37.9, 14.3, 38.9]
+places = ["082075", "082053", "082027"]

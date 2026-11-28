@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scuotimento sismico nel Comune</title>
+  <link rel="stylesheet" href="vendor/bootstrap-italia/css/bootstrap-italia.min.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-bar">
+      <h1 id="ente" class="app-title">Scuotimento sismico nel Comune</h1>
+      <form id="search" class="app-search" role="search">
+        <label for="q" class="visually-hidden">Comune</label>
+        <input id="q" list="found" autocomplete="off" placeholder="Scrivi il nome di un Comune">
+        <datalist id="found"></datalist>
+        <button type="submit">Mostra</button>
+      </form>
+    </div>
+    <div class="app-alert" role="note">
+      <span>
+        <strong>Questa pagina non è un'allerta e non stima i danni.</strong>
+        Dopo un terremoto valgono le indicazioni del
+        <a id="dpc" href="#" rel="noopener">Dipartimento della Protezione Civile</a> e del Comune.
+      </span>
+      <details>
+        <summary>Cosa mostra?</summary>
+        <p class="mb-0">
+          Lo scuotimento del suolo che le ShakeMap di INGV stimano nel centro del Comune,
+          per un terremoto alla volta, con quanto ci si può fidare del valore.
+          Nessuna frana, nessun rischio, nessuna previsione.
+        </p>
+      </details>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="app-map" aria-label="Mappa">
+      <div id="map" role="application" aria-label="Mappa del Comune, dell'epicentro e delle stazioni"></div>
+      <p id="legend" class="app-legend small mb-0">
+        <span class="dot town"></span> centro del Comune
+        <span class="dot epicentre"></span> epicentro
+        <span class="dot station"></span> stazione che ha registrato
+      </p>
+    </section>
+
+    <aside id="panel" class="app-panel" aria-label="Dati del Comune">
+      <h2 id="title" class="h5 mb-0">…</h2>
+      <p id="crumbs" class="small text-muted mb-2"></p>
+
+      <label for="quake" class="h6 d-block mb-1">Terremoto</label>
+      <select id="quake" class="form-select mb-1" aria-describedby="quake-help"></select>
+      <p id="quake-help" class="small text-muted"></p>
+
+      <div id="state" class="small" aria-live="polite"></div>
+
+      <section id="felt" hidden>
+        <h3 class="h6">Cosa ha sentito il centro del Comune</h3>
+        <p class="app-value mb-0"><span id="pga"></span> <small>accelerazione di picco stimata</small></p>
+        <p id="range" class="small mb-2"></p>
+        <dl class="app-facts small">
+          <dt>Intensità</dt><dd id="mmi"></dd>
+          <dt>Velocità di picco</dt><dd id="pgv"></dd>
+          <dt>Distanza dall'epicentro</dt><dd id="away"></dd>
+        </dl>
+
+        <h3 class="h6">Quanto fidarsi di questo valore</h3>
+        <dl class="app-facts small">
+          <dt>Stazione più vicina che ha registrato</dt><dd id="nearest"></dd>
+          <dt id="within-label">Stazioni entro il raggio</dt><dd id="within"></dd>
+          <dt>Mappa INGV</dt><dd id="map-version"></dd>
+        </dl>
+        <ul id="notes" class="small"></ul>
+        <p id="text" class="small app-text"></p>
+      </section>
+
+      <section id="before" hidden>
+        <h3 class="h6">Rispetto agli altri terremoti</h3>
+        <p class="small text-muted mb-1">
+          Lo stesso punto in ogni terremoto dell'elenco: la barra è il valore stimato,
+          il tratto sottile l'intervallo che lo contiene 68 volte su 100.
+        </p>
+        <ol id="history" class="app-history small"></ol>
+        <p id="history-note" class="small text-muted"></p>
+      </section>
+
+      <details class="small">
+        <summary>Fonti, licenze e limiti</summary>
+        <ul id="credits" class="mb-1"></ul>
+        <p class="mb-1">
+          Il Comune è un punto: il centro abitato sede del municipio, non tutto il territorio.
+          I terremoti dell'elenco sono i più forti vicini, non tutti quelli sentiti.
+        </p>
+        <p class="text-muted mb-0">
+          Nessun testo di questa pagina è scritto da un modello: i numeri vengono dai dati di INGV,
+          le frasi da un programma. Software:
+          <a href="https://github.com/agent-engineering-studio/ingv-shakemap">ingv-shakemap</a>
+          <span id="version"></span>, Apache-2.0.
+        </p>
+      </details>
+    </aside>
+  </main>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

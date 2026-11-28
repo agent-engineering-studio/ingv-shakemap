@@ -1,0 +1,85 @@
+# Use the Makefile: `make help`. Every container, image and network is named
+# "ingv-shakemap-…" (or "<INGV_SHAKEMAP_NAME>-…"), so it never clashes with
+# the other libraries of agent-engineering-studio, nor with a second copy.
+# The ports are this library's own: 3010 the page, 8890 Jupyter, 8774 MCP.
+# The maps downloaded live on the host in $DATA_ROOT/ingv-shakemap
+# (./data/ingv-shakemap when DATA_ROOT is unset), the root shared with Limen
+# and the other libraries; inside the containers it is /data/ingv-shakemap.
+name: ${INGV_SHAKEMAP_NAME:-ingv-shakemap}
+
+services:
+  # The MCP server for AI agents, over streamable HTTP at /mcp.
+  mcp:
+    build:
+      context: .
+      target: app
+    image: ${INGV_SHAKEMAP_NAME:-ingv-shakemap}:local
+    container_name: ${INGV_SHAKEMAP_NAME:-ingv-shakemap}-mcp
+    environment:
+      INGV_SHAKEMAP_MCP_TRANSPORT: streamable-http
+      INGV_SHAKEMAP_MCP_HOST: 0.0.0.0
+      INGV_SHAKEMAP_MCP_PORT: "8774"
+      INGV_SHAKEMAP_MCP_ALLOWED_HOSTS: localhost:*,127.0.0.1:*,${INGV_SHAKEMAP_NAME:-ingv-shakemap}-mcp:*
+    ports:
+      - "127.0.0.1:${INGV_SHAKEMAP_MCP_PORT:-8774}:8774"
+    volumes:
+      - ${DATA_ROOT:-./data}/ingv-shakemap:/data/ingv-shakemap
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8774/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  # The page for a municipality: what the town felt, and how far to trust it.
+  ui:
+    profiles: [app]
+    build:
+      context: .
+      target: web
+    image: ${INGV_SHAKEMAP_NAME:-ingv-shakemap}-ui:local
+    container_name: ${INGV_SHAKEMAP_NAME:-ingv-shakemap}-ui
+    environment:
+      INGV_SHAKEMAP_ENTE: ${INGV_SHAKEMAP_ENTE:-}
+      INGV_SHAKEMAP_COMUNE: ${INGV_SHAKEMAP_COMUNE:-}
+      INGV_SHAKEMAP_WITHIN_KM: ${INGV_SHAKEMAP_WITHIN_KM:-}
+      INGV_SHAKEMAP_MIN_MAGNITUDE: ${INGV_SHAKEMAP_MIN_MAGNITUDE:-}
+      INGV_SHAKEMAP_SINCE: ${INGV_SHAKEMAP_SINCE:-}
+      INGV_SHAKEMAP_LIMIT: ${INGV_SHAKEMAP_LIMIT:-}
+      INGV_SHAKEMAP_RADIUS_KM: ${INGV_SHAKEMAP_RADIUS_KM:-}
+      INGV_SHAKEMAP_TILES: ${INGV_SHAKEMAP_TILES:-}
+      INGV_SHAKEMAP_TILES_CREDIT: ${INGV_SHAKEMAP_TILES_CREDIT:-}
+    ports:
+      - "127.0.0.1:${INGV_SHAKEMAP_UI_PORT:-3010}:3010"
+    volumes:
+      - ${DATA_ROOT:-./data}/ingv-shakemap:/data/ingv-shakemap
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3010/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  # Jupyter with the example notebooks (the folder notebooks/ is shared).
+  notebooks:
+    profiles: [notebooks]
+    build:
+      context: .
+      target: notebooks
+    image: ${INGV_SHAKEMAP_NAME:-ingv-shakemap}-notebooks:local
+    container_name: ${INGV_SHAKEMAP_NAME:-ingv-shakemap}-notebooks
+    environment:
+      JUPYTER_TOKEN: ${INGV_SHAKEMAP_JUPYTER_TOKEN:-shakemap}
+    ports:
+      - "127.0.0.1:${INGV_SHAKEMAP_JUPYTER_PORT:-8890}:8888"
+    volumes:
+      - ./notebooks:/home/shakemap/notebooks
+      - ${DATA_ROOT:-./data}/ingv-shakemap:/data/ingv-shakemap
+
+  # The `ingv-shakemap` command, run once: make cli ARGS="places Amatrice"
+  cli:
+    profiles: [tools]
+    image: ${INGV_SHAKEMAP_NAME:-ingv-shakemap}:local
+    entrypoint: ["ingv-shakemap"]
+    volumes:
+      - ${DATA_ROOT:-./data}/ingv-shakemap:/data/ingv-shakemap

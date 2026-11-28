@@ -1,4 +1,5 @@
-# The documentation site (Zensical, from zensical.toml): built on every pull request (a broken page fails
+# The documentation site (Zensical, from zensical.toml), with llms.txt, llms-full.txt and
+# the agent skill: built on every pull request (a broken page fails
 # the check), published to GitHub Pages from main. Pages must use "GitHub
 # Actions" as its source (Settings > Pages), once.
 name: docs
@@ -25,8 +26,10 @@ jobs:
         uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-      - run: uv sync --locked --only-group docs
+      # The package too: llms-full.txt renders the API from the modules.
+      - run: uv sync --locked --group docs
       - run: uv run --no-sync zensical build --strict
+      - run: uv run --no-sync python tools/build_llms.py
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:

@@ -6,6 +6,54 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+### Added
+
+- `trust_at` → `Trust`: the shaking at a point with how far to trust it. The
+  68 % range from the uncertainty grid (`STDPGA` is in ln g, so the range is
+  `pga / e^sigma` to `pga * e^sigma`), the nearest station that recorded and
+  its distance, the recording stations within a radius the caller passes, the
+  version and status of the map. No label and no default radius.
+  `distance_km` and `nearest_stations` with it.
+- `shaking_facts`, `history_facts`, `revision_facts` and the async `Facts`
+  (`events`, `shaking`, `history`, `stations_near`, `revision`): the answers
+  as plain data with the unit in each key, the map they come from and the
+  rule that a ShakeMap is not a measure of damage and not an alert.
+  `describe` writes them as a sentence, in English or Italian, with no model.
+  `revision_facts` is tested on pairs of grids built by code: INGV serves
+  only the current version of a map, so no real pair was at hand.
+- `check_text` → `Misquote`: the numbers of a text that are in no fact, are a
+  fact of another unit (percent of g written as g, and the reverse) or are
+  wrongly rounded.
+- `ShakeMapStore`, `fetch`, `version_key`, `is_newer`: every version of a map
+  kept on disk under `<event>/v005/<file>`, in `$DATA_ROOT/ingv-shakemap` or
+  `~/.cache/ingv-shakemap`; whether the published map is newer than the one
+  held, from `info.json` alone.
+- `find_place`, `places` → `Place`: the 7,896 Italian municipalities with
+  their ISTAT code, as the point of their town (GeoNames, CC BY 4.0, 147 kB
+  bundled, read on the first call).
+- The command line `ingv-shakemap` (`places`, `events`, `shaking`, `history`,
+  `fetch`, `versions`, `revision`, `check`, `mcp`).
+- The MCP server `ingv-shakemap-mcp` (extra `mcp`): `find_place`, `events`,
+  `shaking`, `history`, `revision`, `check`; on standard input and output or
+  over HTTP on port 8774, with `GET /health`.
+- A page for a public body in `app/` (Italian, Bootstrap Italia): what the
+  town of a municipality felt in an earthquake, how far to trust it, and the
+  same town in the strongest earthquakes around. No damage, no risk, no alert.
+- `Dockerfile` and `compose.yaml`: `ingv-shakemap-ui` on 3010,
+  `ingv-shakemap-notebooks` on 8890, `ingv-shakemap-mcp` on 8774. A Makefile
+  with `help` and targets for the containers, the data and the notebooks.
+- A benchmark of five known earthquakes in CI (`benchmarks/`): the map
+  against the 119 stations that recorded, what the library reads at 17
+  town-and-earthquake pairs, and a faithfulness set of hand-written answers.
+- Four numbered notebooks, `llms.txt` and `llms-full.txt` on the
+  documentation site, the agent skill, `publiccode.yml`.
+
+### Changed
+
+- `make check` also runs the benchmark.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added

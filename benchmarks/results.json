@@ -1,0 +1,425 @@
+{
+  "1895389": {
+    "name": "L'Aquila, 6 April 2009, Mw 6.1",
+    "map_version": 1,
+    "map_status": "automatic",
+    "readers": {
+      "nearest": {
+        "stations": 11,
+        "median_factor": 1.05,
+        "median_ratio": 1.0,
+        "within_factor_2": 1.0,
+        "within_stated_range": 1.0
+      },
+      "bilinear": {
+        "stations": 11,
+        "median_factor": 1.08,
+        "median_ratio": 1.01,
+        "within_factor_2": 1.0,
+        "within_stated_range": 1.0
+      },
+      "percent as g": {
+        "stations": 11,
+        "median_factor": 100.47,
+        "median_ratio": 100.47,
+        "within_factor_2": 0.0,
+        "within_stated_range": 0.0
+      },
+      "rows from south": {
+        "stations": 11,
+        "median_factor": 1.62,
+        "median_ratio": 0.89,
+        "within_factor_2": 0.91,
+        "within_stated_range": 0.73
+      }
+    },
+    "places": {
+      "066049": {
+        "name": "L'Aquila",
+        "pga_g": 0.3039,
+        "pga_low_g": 0.1772,
+        "pga_high_g": 0.5211,
+        "sigma_ln_pga": 0.54,
+        "pgv_cm_s": 28.06,
+        "mmi": 8.5,
+        "sigma_mmi": 0.53,
+        "nearest_station": "IT.AQK",
+        "nearest_station_km": 0.6,
+        "recorded_pga_g": 0.3537,
+        "stations_within_20_km": 5
+      },
+      "057002": {
+        "name": "Amatrice",
+        "pga_g": 0.0475,
+        "pga_low_g": 0.0243,
+        "pga_high_g": 0.0928,
+        "sigma_ln_pga": 0.67,
+        "pgv_cm_s": 3.77,
+        "mmi": 6.5,
+        "sigma_mmi": 0.69,
+        "nearest_station": "IT.MTR",
+        "nearest_station_km": 12.1,
+        "recorded_pga_g": 0.0626,
+        "stations_within_20_km": 1
+      },
+      "066044": {
+        "name": "Fossa",
+        "pga_g": 0.249,
+        "pga_low_g": 0.1297,
+        "pga_high_g": 0.478,
+        "sigma_ln_pga": 0.65,
+        "pgv_cm_s": 22.85,
+        "mmi": 8.3,
+        "sigma_mmi": 0.66,
+        "nearest_station": "IT.AQK",
+        "nearest_station_km": 9.2,
+        "recorded_pga_g": 0.3537,
+        "stations_within_20_km": 5
+      }
+    }
+  },
+  "772691": {
+    "name": "Emilia, 20 May 2012, Mw 5.8",
+    "map_version": 1,
+    "map_status": "automatic",
+    "readers": {
+      "nearest": {
+        "stations": 5,
+        "median_factor": 1.07,
+        "median_ratio": 1.03,
+        "within_factor_2": 1.0,
+        "within_stated_range": 1.0
+      },
+      "bilinear": {
+        "stations": 5,
+        "median_factor": 1.05,
+        "median_ratio": 1.03,
+        "within_factor_2": 1.0,
+        "within_stated_range": 1.0
+      },
+      "percent as g": {
+        "stations": 5,
+        "median_factor": 103.32,
+        "median_ratio": 103.32,
+        "within_factor_2": 0.0,
+        "within_stated_range": 0.0
+      },
+      "rows from south": {
+        "stations": 5,
+        "median_factor": 2.59,
+        "median_ratio": 2.18,
+        "within_factor_2": 0.0,
+        "within_stated_range": 0.0
+      }
+    },
+    "places": {
+      "036012": {
+        "name": "Finale Emilia",
+        "pga_g": 0.2753,
+        "pga_low_g": 0.1433,
+        "pga_high_g": 0.5288,
+        "sigma_ln_pga": 0.65,
+        "pgv_cm_s": 25.33,
+        "mmi": 8.3,
+        "sigma_mmi": 0.93,
+        "nearest_station": "IT.MRN",
+        "nearest_station_km": 19.0,
+        "recorded_pga_g": 0.264,
+        "stations_within_20_km": 1
+      },
+      "036022": {
+        "name": "Mirandola",
+        "pga_g": 0.2477,
+        "pga_low_g": 0.155,
+        "pga_high_g": 0.3958,
+        "sigma_ln_pga": 0.47,
+        "pgv_cm_s": 32.89,
+        "mmi": 8.7,
+        "sigma_mmi": 0.61,
+        "nearest_station": "IT.MRN",
+        "nearest_station_km": 1.0,
+        "recorded_pga_g": 0.264,
+        "stations_within_20_km": 1
+      },
+      "037006": {
+        "name": "Bologna",
+        "pga_g": 0.0243,
+        "pga_low_g": 0.0131,
+        "pga_high_g": 0.0449,
+        "sigma_ln_pga": 0.61,
+        "pgv_cm_s": 3.7,
+        "mmi": 5.7,
+        "sigma_mmi": 0.63,
+        "nearest_station": "IT.ZPP",
+        "nearest_station_km": 11.2,
+        "recorded_pga_g": 0.0233,
+        "stations_within_20_km": 1
+      }
+    }
+  },
+  "7073641": {
+    "name": "Accumoli and Amatrice, 24 August 2016, Mw 6.0",
+    "map_version": 1,
+    "map_status": "automatic",
+    "readers": {
+      "nearest": {
+        "stations": 28,
+        "median_factor": 1.21,
+        "median_ratio": 1.05,
+        "within_factor_2": 1.0,
+        "within_stated_range": 1.0
+      },
+      "bilinear": {
+        "stations": 28,
+        "median_factor": 1.21,
+        "median_ratio": 1.05,
+        "within_factor_2": 1.0,
+        "within_stated_range": 0.96
+      },
+      "percent as g": {
+        "stations": 28,
+        "median_factor": 105.47,
+        "median_ratio": 105.47,
+        "within_factor_2": 0.0,
+        "within_stated_range": 0.0
+      },
+      "rows from south": {
+        "stations": 28,
+        "median_factor": 3.22,
+        "median_ratio": 2.76,
+        "within_factor_2": 0.18,
+        "within_stated_range": 0.11
+      }
+    },
+    "places": {
+      "057002": {
+        "name": "Amatrice",
+        "pga_g": 0.4858,
+        "pga_low_g": 0.2811,
+        "pga_high_g": 0.8397,
+        "sigma_ln_pga": 0.55,
+        "pgv_cm_s": 29.88,
+        "mmi": 8.5,
+        "sigma_mmi": 0.54,
+        "nearest_station": "IT.AMT",
+        "nearest_station_km": 1.0,
+        "recorded_pga_g": 0.8678,
+        "stations_within_20_km": 7
+      },
+      "057001": {
+        "name": "Accumoli",
+        "pga_g": 0.3707,
+        "pga_low_g": 0.1974,
+        "pga_high_g": 0.6961,
+        "sigma_ln_pga": 0.63,
+        "pgv_cm_s": 24.4,
+        "mmi": 8.3,
+        "sigma_mmi": 0.64,
+        "nearest_station": "IT.AMT",
+        "nearest_station_km": 7.6,
+        "recorded_pga_g": 0.8678,
+        "stations_within_20_km": 7
+      },
+      "054035": {
+        "name": "Norcia",
+        "pga_g": 0.3092,
+        "pga_low_g": 0.1874,
+        "pga_high_g": 0.51,
+        "sigma_ln_pga": 0.5,
+        "pgv_cm_s": 27.96,
+        "mmi": 8.5,
+        "sigma_mmi": 0.49,
+        "nearest_station": "IT.NRC",
+        "nearest_station_km": 0.2,
+        "recorded_pga_g": 0.3741,
+        "stations_within_20_km": 4
+      },
+      "066049": {
+        "name": "L'Aquila",
+        "pga_g": 0.0366,
+        "pga_low_g": 0.0222,
+        "pga_high_g": 0.0603,
+        "sigma_ln_pga": 0.5,
+        "pgv_cm_s": 4.82,
+        "mmi": 6.7,
+        "sigma_mmi": 0.48,
+        "nearest_station": "MN.AQU",
+        "nearest_station_km": 0.6,
+        "recorded_pga_g": 0.0263,
+        "stations_within_20_km": 13
+      }
+    }
+  },
+  "8863681": {
+    "name": "Norcia, 30 October 2016, Mw 6.5",
+    "map_version": 3,
+    "map_status": "automatic",
+    "readers": {
+      "nearest": {
+        "stations": 63,
+        "median_factor": 1.14,
+        "median_ratio": 0.98,
+        "within_factor_2": 1.0,
+        "within_stated_range": 0.92
+      },
+      "bilinear": {
+        "stations": 63,
+        "median_factor": 1.14,
+        "median_ratio": 1.01,
+        "within_factor_2": 1.0,
+        "within_stated_range": 0.89
+      },
+      "percent as g": {
+        "stations": 63,
+        "median_factor": 97.67,
+        "median_ratio": 97.67,
+        "within_factor_2": 0.0,
+        "within_stated_range": 0.0
+      },
+      "rows from south": {
+        "stations": 63,
+        "median_factor": 2.43,
+        "median_ratio": 1.28,
+        "within_factor_2": 0.41,
+        "within_stated_range": 0.3
+      }
+    },
+    "places": {
+      "057002": {
+        "name": "Amatrice",
+        "pga_g": 0.4517,
+        "pga_low_g": 0.3099,
+        "pga_high_g": 0.6584,
+        "sigma_ln_pga": 0.38,
+        "pgv_cm_s": 38.28,
+        "mmi": 8.9,
+        "sigma_mmi": 0.5,
+        "nearest_station": "3A.MZ30",
+        "nearest_station_km": 0.4,
+        "recorded_pga_g": 0.4837,
+        "stations_within_20_km": 30
+      },
+      "057001": {
+        "name": "Accumoli",
+        "pga_g": 0.5237,
+        "pga_low_g": 0.3416,
+        "pga_high_g": 0.8028,
+        "sigma_ln_pga": 0.43,
+        "pgv_cm_s": 54.92,
+        "mmi": 9.5,
+        "sigma_mmi": 0.63,
+        "nearest_station": "IT.ACC",
+        "nearest_station_km": 0.5,
+        "recorded_pga_g": 0.4652,
+        "stations_within_20_km": 31
+      },
+      "054035": {
+        "name": "Norcia",
+        "pga_g": 0.4242,
+        "pga_low_g": 0.2812,
+        "pga_high_g": 0.6398,
+        "sigma_ln_pga": 0.41,
+        "pgv_cm_s": 46.57,
+        "mmi": 9.2,
+        "sigma_mmi": 0.59,
+        "nearest_station": "IT.NRC",
+        "nearest_station_km": 0.2,
+        "recorded_pga_g": 0.4877,
+        "stations_within_20_km": 17
+      },
+      "066049": {
+        "name": "L'Aquila",
+        "pga_g": 0.0516,
+        "pga_low_g": 0.0343,
+        "pga_high_g": 0.0776,
+        "sigma_ln_pga": 0.41,
+        "pgv_cm_s": 7.55,
+        "mmi": 6.5,
+        "sigma_mmi": 0.46,
+        "nearest_station": "MN.AQU",
+        "nearest_station_km": 0.6,
+        "recorded_pga_g": 0.0458,
+        "stations_within_20_km": 13
+      }
+    }
+  },
+  "47606532": {
+    "name": "Southern Tyrrhenian Sea, 23 October 2026, Mw 5.5",
+    "map_version": 5,
+    "map_status": "automatic",
+    "readers": {
+      "nearest": {
+        "stations": 12,
+        "median_factor": 1.39,
+        "median_ratio": 1.39,
+        "within_factor_2": 1.0,
+        "within_stated_range": 0.83
+      },
+      "bilinear": {
+        "stations": 12,
+        "median_factor": 1.4,
+        "median_ratio": 1.4,
+        "within_factor_2": 1.0,
+        "within_stated_range": 0.83
+      },
+      "percent as g": {
+        "stations": 12,
+        "median_factor": 138.92,
+        "median_ratio": 138.92,
+        "within_factor_2": 0.0,
+        "within_stated_range": 0.0
+      },
+      "rows from south": {
+        "stations": 12,
+        "median_factor": 20.32,
+        "median_ratio": 20.32,
+        "within_factor_2": 0.0,
+        "within_stated_range": 0.0
+      }
+    },
+    "places": {
+      "082075": {
+        "name": "Ustica",
+        "pga_g": 0.0142,
+        "pga_low_g": 0.0087,
+        "pga_high_g": 0.0231,
+        "sigma_ln_pga": 0.49,
+        "pgv_cm_s": 0.72,
+        "mmi": 4.0,
+        "sigma_mmi": 0.36,
+        "nearest_station": "IV.USI",
+        "nearest_station_km": 1.2,
+        "recorded_pga_g": 0.0159,
+        "stations_within_20_km": 1
+      },
+      "082053": {
+        "name": "Palermo",
+        "pga_g": 0.0025,
+        "pga_low_g": 0.0014,
+        "pga_high_g": 0.0044,
+        "sigma_ln_pga": 0.57,
+        "pgv_cm_s": 0.24,
+        "mmi": 3.2,
+        "sigma_mmi": 0.37,
+        "nearest_station": "IV.MPG",
+        "nearest_station_km": 5.0,
+        "recorded_pga_g": 0.0018,
+        "stations_within_20_km": 3
+      },
+      "082027": {
+        "name": "Cefalù",
+        "pga_g": 0.004,
+        "pga_low_g": 0.0025,
+        "pga_high_g": 0.0063,
+        "sigma_ln_pga": 0.45,
+        "pgv_cm_s": 0.48,
+        "mmi": 3.8,
+        "sigma_mmi": 0.35,
+        "nearest_station": "IT.CFL",
+        "nearest_station_km": 0.2,
+        "recorded_pga_g": 0.0019,
+        "stations_within_20_km": 5
+      }
+    }
+  }
+}
