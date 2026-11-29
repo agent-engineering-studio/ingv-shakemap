@@ -1,6 +1,6 @@
 ---
 name: ingv-shakemap
-description: Answer questions about how strongly the ground shook at a place in Italy during an earthquake, from INGV's ShakeMaps, with the ingv-shakemap Python library, its command line or its MCP server. Use it when someone asks about peak ground acceleration (PGA), velocity or intensity at a town or a point, how far a ShakeMap value can be trusted, which earthquake shook a place most, or what changed when a ShakeMap was revised. Not for damage, casualties, forecasts, landslides or alerts.
+description: Answer questions about how strongly the ground shook at a place in Italy during an earthquake, from INGV's ShakeMaps, with the ingv-shakemap Python library or its command line. Use it when someone asks about peak ground acceleration (PGA), velocity or intensity at a town or a point, how far a ShakeMap value can be trusted, which earthquake shook a place most, or what changed when a ShakeMap was revised. Not for damage, casualties, forecasts, landslides or alerts.
 ---
 
 # ingv-shakemap
@@ -13,25 +13,32 @@ place and says how far to trust the number.
 ## The rule
 
 The numbers come from the data. You may word them; you never compute or
-estimate them. If a tool did not give a number, do not write one.
+estimate them. If the library did not give a number, do not write one.
 
 ## How to get the facts
 
-With the MCP server (`ingv-shakemap-mcp`), in this order:
+With the Python library, in this order (`facts = Facts(IngvClient())`;
+every answer is a JSON-ready `dict`):
 
-1. `find_place(name)` → the municipality and the position of its town.
-2. `events(start, end, min_magnitude, longitude, latitude, within_km)` → the
-   earthquakes around it, with their `id`.
-3. `shaking(event_id, longitude, latitude, radius_km)` → what the point felt.
-4. `history(...)` → the same point in the strongest earthquakes around.
-5. `revision(event_id, points, min_pga_g)` → what changed between two
-   versions held.
-6. `check(text, facts)` → before answering, pass your draft and the facts.
+1. `place_facts(name)` → the municipality and the position of its town.
+2. `await facts.events(start, end, min_magnitude=..., longitude=...,
+   latitude=..., within_km=...)` → the earthquakes around it, with their
+   `id`. Times as `datetime` or ISO 8601 text.
+3. `await facts.shaking(event_id, longitude, latitude, radius_km=...)` →
+   what the point felt.
+4. `await facts.history(longitude, latitude, start=..., end=...,
+   min_magnitude=..., within_km=..., limit=...)` → the same point in the
+   strongest earthquakes around.
+5. `await facts.revision(event_id, points, min_pga_g)` → what changed between
+   two versions held.
+6. `check_facts(text, facts)` → before answering, pass your draft and the
+   facts.
 
-With the command line: `ingv-shakemap shaking 7073641 --place Amatrice
---radius-km 20` prints the same JSON; add `--text it` for a sentence written
-by code. With Python: `Facts(IngvClient()).shaking(...)`, or the pure
-`shaking_facts(grid, lon, lat, uncertainty=..., stations=..., info=...)`.
+`ANSWER_RULES` holds the rules below in short, as instructions for a model.
+The pure `shaking_facts(grid, lon, lat, uncertainty=..., stations=...,
+info=...)` works on a grid you already have. With the command line:
+`ingv-shakemap shaking 7073641 --place Amatrice --radius-km 20` prints the
+same JSON; add `--text it` for a sentence written by code.
 
 ## How to say it
 
@@ -61,11 +68,11 @@ by code. With Python: `Facts(IngvClient()).shaking(...)`, or the pure
 - No damage, casualties, building safety, forecasts, aftershock
   probabilities, landslides or risk levels: none is in the data.
 - No number from memory about an earthquake (magnitude, PGA, victims), even
-  a famous one: only what the tools returned.
-- Do not call `history` with a large `limit`: each earthquake is a map of 5
+  a famous one: only what the library returned.
+- Do not call `Facts.history` with a large `limit`: each earthquake is a map of 5
   to 18 MB the first time.
 
-## An answer that passes `check`
+## An answer that passes `check_facts`
 
 > INGV's ShakeMap estimates 0.486 g at the town of Amatrice for the
 > earthquake of 24 August 2016, intensity 8.5. The uncertainty is wide: 68 %

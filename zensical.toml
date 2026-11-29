@@ -25,7 +25,6 @@ nav = [
     { "Keeping the versions" = "api/store.md" },
     { "Facts (for tools and models)" = "api/facts.md" },
     { "Checking a text" = "api/check.md" },
-    { "MCP server" = "api/mcp.md" },
     { "Command line" = "api/cli.md" },
     { "Errors" = "api/errors.md" },
   ] },

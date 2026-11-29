@@ -9,7 +9,6 @@
     ingv-shakemap versions
     ingv-shakemap revision 47606532 --place Ustica --place Palermo --min-pga-g 0.004
     ingv-shakemap check answer.txt --facts facts.json
-    ingv-shakemap mcp
 
 Every command prints JSON (``shaking --text`` prints a sentence). The maps
 downloaded are kept, one folder per version, in ``--data`` (default
@@ -28,20 +27,19 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from ingv_shakemap.check import check_text
+from ingv_shakemap.check import check_facts
 from ingv_shakemap.client import IngvClient
 from ingv_shakemap.errors import IngvError
-from ingv_shakemap.facts import Facts, describe
+from ingv_shakemap.facts import Facts, describe, parse_time
 from ingv_shakemap.places import Place, find_place
 from ingv_shakemap.store import ShakeMapStore, fetch
 
 
 def _time(text: str) -> datetime:
     try:
-        at = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        return parse_time(text)
     except ValueError as exc:
-        raise argparse.ArgumentTypeError(f"not a date or a time in ISO 8601: {text!r}") from exc
-    return at if at.tzinfo else at.replace(tzinfo=UTC)
+        raise argparse.ArgumentTypeError(str(exc)) from exc
 
 
 def _where(parser: argparse.ArgumentParser) -> None:
@@ -107,7 +105,6 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--facts", type=Path, required=True, help="the JSON a command printed")
     p.add_argument("--question", default="")
 
-    sub.add_parser("mcp", help="the MCP server, on standard input and output")
     return top
 
 
@@ -193,8 +190,7 @@ def _local(args: argparse.Namespace) -> Any:
     assert args.command == "check"
     text = sys.stdin.read() if args.text == "-" else Path(args.text).read_text(encoding="utf-8")
     facts = json.loads(args.facts.read_text(encoding="utf-8"))
-    found = check_text(text, facts, question=args.question)
-    return {"misquotes": [asdict(m) for m in found], "faithful": not found}
+    return check_facts(text, facts, question=args.question)
 
 
 async def _network(args: argparse.Namespace, client: IngvClient | None) -> Any:
@@ -207,11 +203,6 @@ async def _network(args: argparse.Namespace, client: IngvClient | None) -> Any:
 def main(argv: Sequence[str] | None = None, *, client: IngvClient | None = None) -> int:
     """Entry point of ``ingv-shakemap``. ``client`` can be given for tests."""
     args = _parser().parse_args(argv)
-    if args.command == "mcp":  # pragma: no cover - runs a server
-        from ingv_shakemap.mcp_server import main as serve
-
-        serve([])
-        return 0
     try:
         if args.command in ("places", "versions", "check"):
             found = _local(args)

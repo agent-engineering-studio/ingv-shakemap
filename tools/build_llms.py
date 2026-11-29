@@ -35,12 +35,12 @@ SUMMARY = (
     "INGV's ShakeMaps (Italy): the peak acceleration, velocity and intensity at any point, "
     "how far each value can be trusted (its range, the nearest station that recorded, the "
     "version of the map), the same place across earthquakes, and what changed between two "
-    "versions of a map. It also gives the answers as facts, an MCP server, a command line and "
-    "a check that a text quotes the numbers right."
+    "versions of a map. It also gives the answers as facts, the rules for wording them, a command "
+    "line and a check that a text quotes the numbers right."
 )
 
 NOTES = """\
-- Install: `pip install ingv-shakemap` (extra: `mcp`). Python 3.12+. No account, no key.
+- Install: `pip install ingv-shakemap`. Python 3.12+. No account, no key.
 - A ShakeMap estimates the shaking of the ground: it is not a measure of damage and not an
   alert.
 - PGA is in g in this library (`pga_g`). INGV's files are in percent of g: 48.6 %g is 0.486 g.
@@ -55,8 +55,8 @@ NOTES = """\
 #: What each page of the nav holds, for llms.txt. API pages use their module docstring.
 DESCRIPTIONS = {
     "index.md": "the guide: the idea, quick start, how far to trust a value, the same place "
-    "across earthquakes, revisions, facts and the MCP server, the command line, the page for "
-    "a municipality, Docker, the traps, API at a glance, data credits",
+    "across earthquakes, revisions, facts and the rules for an answer, the command line, the "
+    "page for a municipality, Docker, the traps, API at a glance, data credits",
     "examples.md": "the four notebooks, the page for a municipality and the command line",
     "benchmark.md": "five known earthquakes: the map against the stations, what the library "
     "reads at known towns, and the faithfulness set",

@@ -32,8 +32,9 @@ a un chilometro, ha registrato 0,868 g.
 - **Non parla di frane, di rischio, di previsioni.** Il quadro d'insieme è
   compito di [Limen](https://github.com/agent-engineering-studio/limen).
 - **Non usa un modello di intelligenza artificiale.** I numeri vengono dai
-  file di INGV, le frasi da un programma. Chi collega un assistente al server
-  MCP può far controllare ogni numero della risposta con `check`.
+  file di INGV, le frasi da un programma. Chi costruisce un assistente sulle
+  funzioni della libreria può far controllare ogni numero della risposta con
+  `check_facts`.
 
 ## I limiti da conoscere
 

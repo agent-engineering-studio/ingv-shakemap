@@ -4,8 +4,8 @@ publiccodeYmlVersion: "0"
 name: ingv-shakemap
 url: "https://github.com/agent-engineering-studio/ingv-shakemap.git"
 landingURL: "https://agentengineering.it/ingv-shakemap/"
-releaseDate: "2026-11-28"
-softwareVersion: "0.4.0"
+releaseDate: "2026-11-29"
+softwareVersion: "0.5.0"
 platforms: [web, linux, mac, windows]
 categories: [data-analytics, data-visualization]
 usedBy: []
@@ -37,7 +37,7 @@ description:
       - Lo stesso punto in più terremoti, in ordine
       - Le versioni di una mappa conservate, e cosa cambia tra due
       - Pagina per l'ente con Bootstrap Italia, configurabile con variabili d'ambiente
-      - Riga di comando, server MCP e controllo dei numeri per gli assistenti
+      - Riga di comando, regole per le risposte e controllo dei numeri per gli assistenti
       - Elenco dei 7.896 Comuni italiani con codice ISTAT
     screenshots:
       - docs/images/pga-light.png
@@ -63,7 +63,7 @@ description:
       - One point across several earthquakes, ranked
       - Every version of a map kept, and what changes between two
       - A page for public bodies with Bootstrap Italia, set up with environment variables
-      - A command line, an MCP server and a check of the numbers for assistants
+      - A command line, rules for answers and a check of the numbers for assistants
       - The 7,896 Italian municipalities with their ISTAT code
     screenshots:
       - docs/images/pga-light.png

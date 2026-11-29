@@ -18,7 +18,7 @@ are not checked, nor numbers that are in the question or in a name among
 the facts (``4 km NE Norcia``), nor intensities in Roman numerals. The check
 knows that a number is a fact of the right unit, not that it is said of the
 right thing: "Norcia felt 0.486 g" passes when 0.486 g is the value of
-Amatrice.
+Amatrice. :func:`check_facts` gives the same as a JSON-ready answer.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
 Fault = Literal["invented", "unit", "rounded"]
@@ -202,4 +202,16 @@ def check_text(text: str, facts: Any, *, question: str = "") -> list[Misquote]:
     return found
 
 
-__all__ = ["Fault", "Misquote", "check_text", "facts_of", "parse_number"]
+def check_facts(text: str, facts: Any, *, question: str = "") -> dict[str, Any]:
+    """:func:`check_text` as a JSON-ready answer: ``{"misquotes": [...], "faithful": bool}``.
+
+    ``facts``: what :meth:`ingv_shakemap.facts.Facts.shaking`, ``history`` or
+    ``revision`` answered. Empty ``misquotes`` (``faithful`` true) means every
+    number is a fact of its unit; it does not prove the number is said of the
+    right place.
+    """
+    found = check_text(text, facts, question=question)
+    return {"misquotes": [asdict(m) for m in found], "faithful": not found}
+
+
+__all__ = ["Fault", "Misquote", "check_facts", "check_text", "facts_of", "parse_number"]
