@@ -33,7 +33,7 @@ grid.pga_g(15.55, 38.19)  # 0.0029 g in Messina, from the Mw 5.5 of 23 October 2
 - [How far to trust a value](#how-far-to-trust-a-value)
 - [The same place across earthquakes](#the-same-place-across-earthquakes)
 - [When a map is revised](#when-a-map-is-revised)
-- [Facts, the check and the MCP server](#facts-the-check-and-the-mcp-server)
+- [Facts, the check and the rules for an answer](#facts-the-check-and-the-rules-for-an-answer)
 - [The command line](#the-command-line)
 - [The page for a municipality](#the-page-for-a-municipality)
 - [Docker and the Makefile](#docker-and-the-makefile)
@@ -61,7 +61,7 @@ arrays and answers questions about a point.
 | 🎯 | **How far to trust it**: the 68 % range, the nearest station that recorded, the version and status of the map |
 | 🏘️ | **Municipalities by name**: the 7,896 Italian municipalities, and the same town across earthquakes |
 | 🗂️ | **Every version kept**: INGV serves only the current map; the store keeps each one, and says what changed |
-| 🤖 | **For assistants**: facts with units, an MCP server, and a check that a text quotes the numbers right |
+| 🤖 | **For assistants**: facts with units, the rules for wording them, and a check that a text quotes the numbers right |
 | 🏛️ | **A page for a public body**, a command line, Docker, and a benchmark of five known earthquakes in CI |
 
 ## Who is it for
@@ -281,7 +281,7 @@ which left and where the largest changes are. **It is tested on pairs of
 grids built by code**: no real pair of versions was at hand, because INGV
 had already replaced them. Keep the versions and the next revision gives one.
 
-## Facts, the check and the MCP server
+## Facts, the check and the rules for an answer
 
 Every answer of `shaking_facts`, `history_facts` and `revision_facts` is a
 plain `dict` whose numbers carry their unit in the key (`pga_g`, `pgv_cm_s`,
@@ -302,16 +302,29 @@ another unit (**unit**: percent of g written as g is the classic one) and a
 number near a fact but not its rounding (**rounded**). It knows that a number
 is a fact of the right unit, not that it is said of the right place.
 
-The MCP server gives the same to an assistant:
+The library is data only: it runs no server. Whoever builds an assistant or
+a tool server on it gets each answer from one call, and `ANSWER_RULES`, the
+rules for wording them, as the model's instructions:
 
-```sh
-pip install "ingv-shakemap[mcp]"
-ingv-shakemap-mcp                                # on standard input and output
-ingv-shakemap-mcp --transport streamable-http    # http://127.0.0.1:8774/mcp
+```python
+from ingv_shakemap import ANSWER_RULES, Facts, IngvClient, check_facts, place_facts
+
+facts = Facts(IngvClient())
+place_facts("Amatrice")  # municipalities, with their source
+await facts.events(
+    "2009-01-01", "2026-12-01", min_magnitude=5.5, longitude=13.29, latitude=42.63, within_km=60
+)  # times in ISO 8601
+shaking = await facts.shaking("7073641", 13.29, 42.63, radius_km=20)
+await facts.history(
+    13.29, 42.63, start="2009-01-01", end="2026-12-01", min_magnitude=5.5, within_km=60, limit=3
+)
+await facts.revision("7073641", [("Amatrice", 13.29, 42.63)], 0.1)
+check_facts("Amatrice felt 0.486 g.", shaking)  # {"misquotes": [], "faithful": True}
 ```
 
-Six tools: `find_place`, `events`, `shaking`, `history`, `revision`, `check`.
-The agent skill is in
+What the library refuses is an `IngvError` or a `ValueError` (`parse_time`
+says which text is not ISO 8601), with a message meant to be read. The agent
+skill is in
 [`skills/ingv-shakemap/SKILL.md`](https://github.com/agent-engineering-studio/ingv-shakemap/blob/main/skills/ingv-shakemap/SKILL.md),
 and the documentation site publishes `llms.txt` and `llms-full.txt`. No model
 is called anywhere in this repository.
@@ -360,7 +373,6 @@ make stop
 |---|---|---|
 | `ingv-shakemap-ui` | the page for a municipality | <http://localhost:3010> |
 | `ingv-shakemap-notebooks` | Jupyter with the example notebooks | <http://localhost:8890> (token `shakemap`) |
-| `ingv-shakemap-mcp` | the MCP server over HTTP | <http://localhost:8774/mcp> |
 
 The names are fixed and prefixed, and the ports are this library's own, so it
 runs beside the other libraries of agent-engineering-studio. The maps
@@ -472,9 +484,13 @@ three earthquakes, and live from INGV.
 | `shaking_facts(grid, lon, lat, ...)` | what a point felt, as data with units in the keys |
 | `history_facts(shakings)` | one point across earthquakes, ranked by PGA |
 | `revision_facts(old, new, points, min_pga_g)` | what changed at your points between two versions |
-| `Facts(client, store=...)` | `.events`, `.shaking`, `.history`, `.stations_near`, `.revision`, fetching from INGV |
+| `Facts(client, store=...)` | `.events`, `.shaking`, `.history`, `.stations_near`, `.revision`, fetching from INGV; times as `datetime` or ISO 8601 |
+| `place_facts(name, *, limit=5)` | the municipalities a name matches, as facts with their source |
+| `parse_time(text)` | ISO 8601 to an aware `datetime` (UTC when no zone); `ValueError` otherwise |
+| `ANSWER_RULES` | the rules for wording an answer from the facts, for an assistant's instructions |
 | `describe(facts, language="en")` | the facts as a sentence, written by code |
 | `check_text(text, facts)` → `list[Misquote]` | numbers invented, in the wrong unit, wrongly rounded |
+| `check_facts(text, facts)` | the same as JSON: `{"misquotes": [...], "faithful": bool}` |
 | `ShakeMapStore(root)`, `fetch(client, store, id)` | every version of a map, kept on disk |
 | `version_key(id, version, name)`, `is_newer(info, stored_version)` | a key that carries the version; is the published map newer than yours |
 | `IngvError`, `GridError` | the only exceptions; `GridError` is also a `ValueError` |

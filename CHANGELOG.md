@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-29
+
+The library is data only: the MCP server moves out of it. A single server
+elsewhere calls these functions, one per tool.
+
+### Removed
+
+- Removed: the MCP server `ingv-shakemap-mcp` (`ingv_shakemap.mcp_server`),
+  the `mcp` extra, the `ingv-shakemap mcp` subcommand, its container, its
+  Makefile targets (`make up`) and its documentation page. Breaking: use the
+  Python functions below.
+
+### Added
+
+- Added: `place_facts(name, *, limit=5)`: the municipalities a name matches,
+  with their source (GeoNames, CC BY 4.0), as JSON-ready facts.
+- Added: `check_facts(text, facts, *, question="")`: `check_text` as
+  `{"misquotes": [...], "faithful": bool}`.
+- Added: `parse_time(text)`: ISO 8601 to an aware `datetime` (UTC when no zone),
+  `ValueError` otherwise. `Facts.events` and `Facts.history` take their times
+  as `datetime` or ISO 8601 text.
+- Added: `ANSWER_RULES`: the rules for wording an answer from the facts, for
+  whoever builds an assistant or a tool server on the library.
+  `PLACES_SOURCE` with it.
+
 ## [0.4.0] - 2026-11-28
 
 ### Added

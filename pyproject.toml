@@ -1,6 +1,6 @@
 [project]
 name = "ingv-shakemap"
-version = "0.4.0"
+version = "0.5.0"
 description = "Async Python client for INGV earthquakes and ShakeMap grids: FDSN events, grid.xml parsing, ground shaking (PGA, PGV, MMI) at any point"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -23,13 +23,8 @@ dependencies = [
     "numpy>=2.0",
 ]
 
-[project.optional-dependencies]
-# The MCP server (ingv-shakemap-mcp): the protocol, and its HTTP transport.
-mcp = ["mcp>=2.3"]
-
 [project.scripts]
 ingv-shakemap = "ingv_shakemap.cli:main"
-ingv-shakemap-mcp = "ingv_shakemap.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/agent-engineering-studio/ingv-shakemap"
@@ -43,7 +38,6 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "mcp>=2.3",
     "mypy>=1.13",
     "pytest>=8.3",
     "pytest-asyncio>=0.24",

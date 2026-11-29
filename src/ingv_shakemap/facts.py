@@ -17,6 +17,10 @@ A language model may word these facts; it never computes them.
 * :func:`revision_facts`: what changed between two versions of a map, at
   your points.
 * :class:`Facts`: the same, fetching what it needs from INGV.
+* :func:`place_facts`: the municipalities a name matches, with their source.
+* :func:`parse_time`: a time written in ISO 8601, as the methods of
+  :class:`Facts` take it.
+* :data:`ANSWER_RULES`: the rules for whoever words an answer from these facts.
 
 The three functions are pure. :func:`revision_facts` is checked on pairs of
 grids built for the tests: INGV serves only the current version of a map, so
@@ -31,13 +35,13 @@ import math
 from collections import OrderedDict
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from ingv_shakemap.client import IngvClient
 from ingv_shakemap.events import Event
 from ingv_shakemap.grid import ShakeGrid
-from ingv_shakemap.places import Place
+from ingv_shakemap.places import Place, find_place
 from ingv_shakemap.products import ShakeMapInfo, Station
 from ingv_shakemap.store import ShakeMapStore, fetch
 from ingv_shakemap.trust import distance_km, nearest_stations, recording, trust_at
@@ -62,6 +66,39 @@ RULE_IT = (
 #: standard deviation of a normal distribution, either side.
 RANGE_PCT = 68
 
+#: Where the municipalities and the positions of their towns come from.
+PLACES_SOURCE = "GeoNames (https://www.geonames.org/), CC BY 4.0"
+
+ANSWER_RULES = f"""\
+Earthquakes of the INGV catalogue and the ground shaking of INGV's ShakeMaps
+(Italy): peak ground acceleration (PGA), peak velocity (PGV) and intensity at
+a place, with how far the value can be trusted.
+
+Rules for every answer:
+- Quote numbers only from the facts these functions return, with their
+  units. PGA is in g (`pga_g`). INGV's files are in percent of g: 48.6 %g is
+  0.486 g. Never mix the two.
+- A value comes with a range (`pga_low_g` to `pga_high_g`, 68 % of the
+  cases) and with the distance of the nearest station that recorded. Say
+  both: far from a station the map is a model, not a measurement.
+- Say the version and the status of the map. `automatic` means no
+  seismologist reviewed it; maps are revised for days, sometimes years.
+- `in_map: false` and `shakemap: false` mean not computed. That is never
+  zero shaking.
+- A municipality is read at one point, its town: not over its territory.
+- {RULE}
+- This is not a risk assessment: no damage, no landslides, no forecast.
+- Before answering in words, pass your text and the facts to `check_facts`.
+"""
+"""The rules for wording an answer from these facts.
+
+Meant for whoever builds an assistant, or a tool server, on the functions of
+this library (:func:`place_facts`, :meth:`Facts.events`,
+:meth:`Facts.shaking`, :meth:`Facts.history`, :meth:`Facts.revision`,
+:func:`ingv_shakemap.check.check_facts`): give it to the model as its
+instructions. It contains :data:`RULE`.
+"""
+
 _AUTOMATIC = "The map is automatic: no seismologist has reviewed it."
 _OUTSIDE = "The point is outside the map: INGV computed no shaking there. That is not zero shaking."
 
@@ -73,6 +110,41 @@ def _round(value: float | None, digits: int) -> float | None:
 def stamp(time: datetime | None) -> str | None:
     """A time as ISO 8601, to the second."""
     return None if time is None else time.isoformat(timespec="seconds")
+
+
+def parse_time(text: str | datetime) -> datetime:
+    """A time written in ISO 8601, as an aware ``datetime``.
+
+    A date alone is midnight; a time without a zone is UTC; a trailing ``Z``
+    is UTC. A ``datetime`` is returned as it is, made UTC when naive.
+
+    Raises:
+        ValueError: ``text`` is not a date or a time in ISO 8601.
+    """
+    if isinstance(text, datetime):
+        at = text
+    else:
+        try:
+            at = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError(f"not a date or a time in ISO 8601: {text!r}") from exc
+    return at if at.tzinfo else at.replace(tzinfo=UTC)
+
+
+def place_facts(name: str, *, limit: int = 5) -> dict[str, Any]:
+    """The Italian municipalities a name matches, as facts with their source.
+
+    ``name``: a name, a part of one, or an ISTAT code; "Castro (LE)" picks the
+    province. Each place has the ``longitude`` and ``latitude`` of its town,
+    which :meth:`Facts.shaking` and :meth:`Facts.history` take. Answers
+    ``{"places": [...], "source": ..., "notes": [...]}``; an empty
+    ``places`` when nothing matches.
+    """
+    return {
+        "places": [asdict(p) for p in find_place(name, limit=limit)],
+        "source": PLACES_SOURCE,
+        "notes": ["The position is the town that is the seat of the municipality."],
+    }
 
 
 def _event(grid: ShakeGrid, longitude: float, latitude: float) -> dict[str, Any]:
@@ -493,8 +565,8 @@ class Facts:
 
     async def events(
         self,
-        start: datetime,
-        end: datetime,
+        start: datetime | str,
+        end: datetime | str,
         *,
         min_magnitude: float,
         longitude: float | None = None,
@@ -506,8 +578,13 @@ class Facts:
 
         With a position and ``within_km``, only those whose epicentre is
         within that distance. Not every event has a ShakeMap: INGV computes
-        one for the stronger ones.
+        one for the stronger ones. ``start`` and ``end`` may be written in
+        ISO 8601 (:func:`parse_time`).
+
+        Raises:
+            ValueError: a time is not ISO 8601, or ``end`` comes before ``start``.
         """
+        start, end = parse_time(start), parse_time(end)
         around = longitude is not None and latitude is not None and within_km is not None
         if around:
             assert longitude is not None and latitude is not None and within_km is not None
@@ -606,8 +683,8 @@ class Facts:
         longitude: float,
         latitude: float,
         *,
-        start: datetime,
-        end: datetime,
+        start: datetime | str,
+        end: datetime | str,
         min_magnitude: float,
         within_km: float,
         limit: int = 5,
@@ -619,8 +696,10 @@ class Facts:
         Takes the ``limit`` strongest events of the window whose epicentre is
         within ``within_km``, and reads each one's ShakeMap at the point. A
         map is 5 to 18 MB: the first call for an event downloads it, the
-        next ones read it from the store.
+        next ones read it from the store. ``start`` and ``end`` may be
+        written in ISO 8601 (:func:`parse_time`).
         """
+        start, end = parse_time(start), parse_time(end)
         listed = await self.events(
             start,
             end,
@@ -704,6 +783,8 @@ class Facts:
 
 
 __all__ = [
+    "ANSWER_RULES",
+    "PLACES_SOURCE",
     "RANGE_PCT",
     "RULE",
     "RULE_IT",
@@ -711,6 +792,8 @@ __all__ = [
     "Facts",
     "describe",
     "history_facts",
+    "parse_time",
+    "place_facts",
     "revision_facts",
     "shaking_facts",
     "stamp",

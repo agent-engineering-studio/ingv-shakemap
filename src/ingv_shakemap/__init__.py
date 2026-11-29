@@ -2,7 +2,7 @@
 
 from importlib.metadata import version
 
-from ingv_shakemap.check import Misquote, check_text
+from ingv_shakemap.check import Misquote, check_facts, check_text
 from ingv_shakemap.client import IngvClient
 from ingv_shakemap.errors import GridError, IngvError
 from ingv_shakemap.events import (
@@ -15,9 +15,12 @@ from ingv_shakemap.events import (
     shakemap_product_url,
 )
 from ingv_shakemap.facts import (
+    ANSWER_RULES,
     Facts,
     describe,
     history_facts,
+    parse_time,
+    place_facts,
     revision_facts,
     shaking_facts,
 )
@@ -37,6 +40,7 @@ from ingv_shakemap.trust import Trust, distance_km, nearest_stations, trust_at
 __version__ = version("ingv-shakemap")
 
 __all__ = [
+    "ANSWER_RULES",
     "FDSN_EVENT_URL",
     "ITALY",
     "Event",
@@ -56,6 +60,7 @@ __all__ = [
     "Station",
     "Trust",
     "__version__",
+    "check_facts",
     "check_text",
     "describe",
     "distance_km",
@@ -69,6 +74,8 @@ __all__ = [
     "parse_grid",
     "parse_info",
     "parse_stations",
+    "parse_time",
+    "place_facts",
     "places",
     "revision_facts",
     "shakemap_grid_url",

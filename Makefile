@@ -1,18 +1,17 @@
 .PHONY: help check lint format typecheck test benchmark benchmark-record build docs docs-serve \
-	images notebooks-run init data app demo docker docker-build start stop up app-up notebooks \
+	images notebooks-run init data app demo docker docker-build start stop app-up notebooks \
 	cli shell health ps logs restart down clean data-dir
 
 # Containers. Every name starts with NAME, so copies never clash:
-#   make up NAME=shakemap-dev INGV_SHAKEMAP_MCP_PORT=8775
+#   make app-up NAME=shakemap-dev INGV_SHAKEMAP_UI_PORT=3011
 # Defaults can also go in a .env file (see .env.example).
 -include .env
 NAME ?= $(or $(INGV_SHAKEMAP_NAME),ingv-shakemap)
 INGV_SHAKEMAP_UI_PORT ?= 3010
 INGV_SHAKEMAP_JUPYTER_PORT ?= 8890
 INGV_SHAKEMAP_JUPYTER_TOKEN ?= shakemap
-INGV_SHAKEMAP_MCP_PORT ?= 8774
 export INGV_SHAKEMAP_NAME := $(NAME)
-export INGV_SHAKEMAP_UI_PORT INGV_SHAKEMAP_JUPYTER_PORT INGV_SHAKEMAP_JUPYTER_TOKEN INGV_SHAKEMAP_MCP_PORT
+export INGV_SHAKEMAP_UI_PORT INGV_SHAKEMAP_JUPYTER_PORT INGV_SHAKEMAP_JUPYTER_TOKEN
 # The data: $(DATA_ROOT)/ingv-shakemap on this computer, the root shared with
 # Limen and the other libraries. Made here, so Docker does not create it as root.
 DATA_ROOT ?= ./data
@@ -70,7 +69,7 @@ notebooks-run:  ## Run every notebook again and save the results (04 needs the n
 		--ExecutePreprocessor.timeout=600 *.ipynb
 
 init: data  ## Install everything (uv) and download the maps of five known earthquakes
-	uv sync --all-extras --group app --group examples
+	uv sync --group app --group examples
 	sh app/vendor.sh
 
 data: data-dir  ## Download the current ShakeMap of EVENTS into $(DATA_ROOT)/ingv-shakemap (about 60 MB)
@@ -90,17 +89,12 @@ docker: docker-build  ## The same as docker-build: build the images
 docker-build:  ## Build the images
 	$(COMPOSE) build
 
-start: docker-build up app-up notebooks  ## Build every image and start everything: MCP, page, Jupyter
+start: docker-build app-up notebooks  ## Build every image and start everything: page, Jupyter
 	@echo ""
-	@echo "MCP server: http://localhost:$(INGV_SHAKEMAP_MCP_PORT)/mcp"
 	@echo "Page:       http://localhost:$(INGV_SHAKEMAP_UI_PORT)"
 	@echo "Jupyter:    http://localhost:$(INGV_SHAKEMAP_JUPYTER_PORT)/lab?token=$(INGV_SHAKEMAP_JUPYTER_TOKEN)"
 
 stop: down  ## Stop everything started by make start (the data stays)
-
-up: data-dir  ## Start the MCP server: http://localhost:8774/mcp
-	docker compose up --build --detach --wait mcp
-	@echo "MCP server: http://localhost:$(INGV_SHAKEMAP_MCP_PORT)/mcp (container $(NAME)-mcp)"
 
 app-up: data-dir  ## The page for a municipality in a container: http://localhost:3010
 	docker compose --profile app up --build --detach ui
@@ -113,11 +107,11 @@ notebooks: data-dir  ## Start Jupyter with the example notebooks: http://localho
 cli: data-dir  ## Run the command in a container: make cli ARGS="places Amatrice"
 	docker compose --profile tools run --rm --name $(NAME)-cli-$$$$ cli $(ARGS)
 
-shell:  ## A shell in the MCP server container
-	docker compose exec mcp bash
+shell:  ## A shell in the container of the page
+	docker compose --profile app exec ui bash
 
-health:  ## Ask the MCP server if it is up
-	@curl -fsS http://localhost:$(INGV_SHAKEMAP_MCP_PORT)/health && echo
+health:  ## Ask the page for a municipality if it is up
+	@curl -fsS http://localhost:$(INGV_SHAKEMAP_UI_PORT)/api/health && echo
 
 ps:  ## The containers of this copy
 	$(COMPOSE) ps
@@ -125,7 +119,7 @@ ps:  ## The containers of this copy
 logs:  ## Follow the logs
 	$(COMPOSE) logs --follow
 
-restart: down up  ## Stop, then start the MCP server again
+restart: down app-up  ## Stop, then start the page again
 
 down:  ## Stop and remove the containers (the data stays)
 	$(COMPOSE) down --remove-orphans
