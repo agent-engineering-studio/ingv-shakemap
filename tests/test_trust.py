@@ -106,3 +106,16 @@ def test_amatrice_on_24_august_2016_as_ingv_published_it() -> None:
     # The station recorded more than the map says a kilometre away.
     assert t.nearest_station.pga_g == pytest.approx(0.8678, abs=1e-4)
     assert t.stations_within == 7
+
+
+def test_trust_on_the_shared_scale() -> None:
+    grid = parse_grid(make_grid_xml())
+    no_sigma = trust_at(grid, 14.03, 38.98)
+    assert no_sigma is not None and not no_sigma.reliability.measured
+    sigma = parse_grid(make_grid_xml(pga_units="ln(g)").replace(b'name="PGA"', b'name="STDPGA"'))
+    t = trust_at(grid, 14.03, 38.98, uncertainty=sigma, stations=[_station("A", 14.03, 38.98, 0.3)])
+    assert t is not None
+    r = t.reliability
+    assert r.measured and r.score == pytest.approx(math.exp(-23))
+    assert any("68% range" in reason for reason in r.reasons)
+    assert any("station" in reason for reason in r.reasons)

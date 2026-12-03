@@ -6,6 +6,53 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
+The library moves onto [limen-common](https://github.com/agent-engineering-studio/limen-common)
+(#12) and gives an estimate when INGV published no ShakeMap (#11).
+
+### Added
+
+- Added: `estimate_pga(event, lon, lat, *, site_class="A", mechanism=None)`
+  → `Estimate`, `estimate_points` and `bindi_2011_pga`: the PGA from
+  magnitude and distance with Bindi et al. (2011, ITA10), coefficients of
+  OpenQuake's `BindiEtAl2011`, with its sigma (0.337 log10, 0.776 ln) and
+  `estimated=True`, never mixed with a map. Epicentral distance stands for
+  the Joyner-Boore distance; `in_range` is false outside Mw 4-6.9 or beyond
+  200 km.
+- Added: `PgaValue` and `sample_pga(grid, points, *, uncertainty=None)`: the
+  PGA at many points with `STDPGA`, `map_status`, the map's version and
+  `estimated=False` next to each value, so a reader can discount an
+  automatic map.
+- Added: `Trust.reliability` and `PgaValue.reliability`: a
+  `limen_common.Reliability` with score `e^-sigma`; not measured without an
+  uncertainty grid. The 68 % range stays a field of `Trust`.
+- Added: `IngvClient(max_backoff_s=60.0)`.
+- Added: `$INGV_SHAKEMAP_DATA_DIR` moves this library's folder alone; it
+  comes before `$DATA_ROOT/ingv-shakemap`.
+
+### Changed
+
+- Changed: the retry loop of `IngvClient` is `limen_common.http`. Behaviour:
+  a `Retry-After` header in seconds is now honoured, and no wait is longer
+  than `max_backoff_s` (60 s; before, the wait doubled with no cap). The
+  statuses retried are the same (429, 500, 502, 503, 504). A transport error
+  after the last try is still an `IngvError`.
+- Changed: `ITALY` is `limen_common.ITALY`, `(6.6, 35.4, 18.6, 47.1)`, a named
+  tuple (was `(6.0, 35.0, 19.0, 47.5)`). Behaviour: `events()` with the
+  default box no longer asks for the seas just outside it (the far Ionian,
+  south of Lampedusa); pass `bbox=` for a wider one.
+- Changed: `ShakeMapStore.write` is `limen_common.atomic_write`: the file is
+  also flushed to disk before the rename. `default_root` follows
+  `limen_common.data_dir`, with `~/.cache/ingv-shakemap` kept as the last
+  resort.
+- Changed: `distance_km` is `limen_common.haversine_m` in km;
+  `EARTH_RADIUS_KM` is derived from `limen_common`'s radius (same value).
+- Kept for one minor release: `_RETRY_STATUS`, `default_root`,
+  `EARTH_RADIUS_KM`, `distance_km`, `events.ITALY` as thin aliases.
+- Dependencies: `limen-common[http]~=0.1.1`; httpx 0.29, numpy 2.5.5 and the
+  dev tools of #10.
+
 ## [0.5.0] - 2026-11-29
 
 The library is data only: the MCP server moves out of it. A single server

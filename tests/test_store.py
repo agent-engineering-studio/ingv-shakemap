@@ -148,3 +148,9 @@ async def test_fetch_without_the_optional_products_keeps_the_grid(tmp_path: Path
     assert store.versions("7073641") == [1]
     assert store.stations("7073641", 1) is None
     assert store.grid("7073641", 1, "uncertainty.xml") is None
+
+
+def test_a_folder_for_this_library_alone_comes_first(tmp_path: Path) -> None:
+    own = tmp_path / "own"
+    env = {"INGV_SHAKEMAP_DATA_DIR": str(own), "DATA_ROOT": str(tmp_path)}
+    assert default_root(env) == own

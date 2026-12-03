@@ -2,7 +2,10 @@
 
 Give it your ``httpx.AsyncClient`` and timeouts, proxies and pooling stay
 yours; give it none and it opens (and closes) its own. Network errors and
-429/5xx are retried ``retries`` times with exponential backoff.
+429/5xx are retried ``retries`` times with exponential backoff, by the retry
+policy every Limen library shares (:mod:`limen_common.http`): a
+``Retry-After`` in seconds is honoured, and no wait is longer than
+``max_backoff_s``.
 
 To route every request through your own HTTP layer (a shared retry policy,
 a cache, a rate limiter), pass ``send``: an ``async (method, url, **kwargs)
@@ -27,6 +30,8 @@ from types import TracebackType
 from typing import Any
 
 import httpx
+from limen_common.http import DEFAULT_STATUSES, RetryPolicy
+from limen_common.http import send as send_with_retry
 
 from ingv_shakemap.errors import IngvError
 from ingv_shakemap.events import (
@@ -43,7 +48,8 @@ from ingv_shakemap.grid import ShakeGrid, parse_grid
 from ingv_shakemap.products import ShakeMapInfo, Station, parse_info, parse_stations
 
 Send = Callable[..., Awaitable[httpx.Response]]
-_RETRY_STATUS = frozenset({429, 500, 502, 503, 504})
+#: Kept for one minor release: the statuses retried, now limen_common's.
+_RETRY_STATUS = DEFAULT_STATUSES
 
 
 class IngvClient:
@@ -56,6 +62,7 @@ class IngvClient:
         send: Send | None = None,
         retries: int = 3,
         backoff_s: float = 2.0,
+        max_backoff_s: float = 60.0,
         timeout_s: float = 60.0,
         event_url: str = FDSN_EVENT_URL,
         shakemap_base: str = SHAKEMAP_BASE,
@@ -66,8 +73,9 @@ class IngvClient:
             None if send is not None else httpx.AsyncClient(follow_redirects=True)
         )
         self._send_hook = send
-        self._retries = retries
-        self._backoff_s = backoff_s
+        self._policy = RetryPolicy(
+            retries=retries, backoff_s=backoff_s, max_backoff_s=max_backoff_s
+        )
         self._timeout_s = timeout_s
         self._event_url = event_url
         self._shakemap_base = shakemap_base
@@ -187,17 +195,12 @@ class IngvClient:
             return await self._send_hook(method, url, **kwargs)
         assert self._client is not None
         kwargs.setdefault("timeout", self._timeout_s)
-        for attempt in range(self._retries + 1):
-            try:
-                response = await self._client.request(method, url, **kwargs)
-            except httpx.TransportError as exc:
-                if attempt == self._retries:
-                    raise IngvError(f"{url}: {exc}") from exc
-            else:
-                if response.status_code not in _RETRY_STATUS or attempt == self._retries:
-                    return response
-            await self._sleep(self._backoff_s * 2**attempt)
-        raise AssertionError("unreachable")  # pragma: no cover
+        try:
+            return await send_with_retry(
+                self._client, method, url, policy=self._policy, sleep=self._sleep, **kwargs
+            )
+        except httpx.TransportError as exc:
+            raise IngvError(f"{url}: {exc}") from exc
 
 
 __all__ = ["IngvClient", "Send"]
