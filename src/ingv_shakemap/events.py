@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Final
 
+from limen_common.geo import ITALY as _LIMEN_ITALY
+
 from ingv_shakemap.errors import IngvError
 
 FDSN_EVENT_URL: Final = "https://webservices.ingv.it/fdsnws/event/1/query"
@@ -25,8 +27,9 @@ SHAKEMAP_BASE: Final = "https://shakemap.ingv.it/data"
 #: West, south, east, north in degrees.
 BBox = tuple[float, float, float, float]
 
-#: Italy and its seas, the area INGV locates routinely.
-ITALY: Final[BBox] = (6.0, 35.0, 19.0, 47.5)
+#: Italy and its islands, the box every Limen library shares
+#: (:data:`limen_common.ITALY`, a named tuple: west, south, east, north).
+ITALY: Final[BBox] = _LIMEN_ITALY
 
 
 @dataclass(frozen=True, slots=True)

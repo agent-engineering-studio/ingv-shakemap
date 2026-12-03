@@ -4,8 +4,8 @@ publiccodeYmlVersion: "0"
 name: ingv-shakemap
 url: "https://github.com/agent-engineering-studio/ingv-shakemap.git"
 landingURL: "https://agentengineering.it/ingv-shakemap/"
-releaseDate: "2026-11-29"
-softwareVersion: "0.5.0"
+releaseDate: "2026-12-03"
+softwareVersion: "0.6.0"
 platforms: [web, linux, mac, windows]
 categories: [data-analytics, data-visualization]
 usedBy: []

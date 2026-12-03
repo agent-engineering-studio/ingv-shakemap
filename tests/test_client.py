@@ -179,3 +179,24 @@ async def test_product_errors_raise() -> None:
     async with _client(lambda _: httpx.Response(500)) as c:
         with pytest.raises(IngvError, match=r"stationlist\.json: HTTP 500"):
             await c.stations(1)
+
+
+async def test_retry_after_is_honoured_and_waits_are_capped() -> None:
+    """The shared policy of limen_common.http: Retry-After, then a cap."""
+    waits: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    calls = iter(
+        [
+            httpx.Response(429, headers={"Retry-After": "7"}),
+            httpx.Response(503),
+            httpx.Response(503),
+            httpx.Response(200, json=_COLLECTION),
+        ]
+    )
+    http = httpx.AsyncClient(transport=httpx.MockTransport(lambda _: next(calls)))
+    async with IngvClient(http, sleep=sleep, retries=3, backoff_s=2.0, max_backoff_s=5.0) as c:
+        assert len(await c.events(_START, _END)) == 1
+    assert waits == [5.0, 4.0, 5.0]

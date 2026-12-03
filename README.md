@@ -231,7 +231,35 @@ Three things this shows on real data:
 
 There is no label ("reliable", "poor") and `radius_km` has no default: a
 label needs a threshold, and a threshold needs a use. The numbers are INGV's;
-what to make of them is yours.
+what to make of them is yours. For one scale across the Limen libraries,
+`t.reliability` is a `limen_common.Reliability`: its score is `e^-sigma`
+(0.58 with sigma 0.55), and without an uncertainty grid it is *not measured*.
+
+`sample_pga(grid, points, uncertainty=sigma)` reads many points at once, each
+as a `PgaValue` with its sigma, the map's status and version, and
+`estimated=False`: a reader can discount an automatic map.
+
+## When there is no map
+
+An event with no ShakeMap (small, or in the first minutes after a large one)
+gives `None`. `estimate_pga` gives an **estimate** instead, from magnitude and
+distance with a published Italian model, Bindi et al. (2011, ITA10), never
+mixed with a map:
+
+```python
+from ingv_shakemap import estimate_pga
+
+e = estimate_pga(event, 13.29, 42.63, site_class="A")  # rock, when you do not know
+e.value.pga_g, e.value.pga_low_g, e.value.pga_high_g  # the median and its 68 % range
+e.value.estimated, e.value.model  # True, "Bindi et al. 2011 (ITA10)"
+e.in_range  # False outside Mw 4-6.9 or beyond 200 km: an extrapolation
+```
+
+The model's sigma is 0.78 in ln g: the range is a factor of 2.2 each way,
+wider than most maps. The distance is epicentral (the model wants the
+distance to the fault, so near a large rupture the estimate is low) and the
+magnitude is the catalogue's, often ML for small events where the model was
+fit on Mw.
 
 ## The same place across earthquakes
 
@@ -460,7 +488,7 @@ three earthquakes, and live from INGV.
 
 | Name | What it does |
 |---|---|
-| `IngvClient(client=None, *, send=None, retries=3, backoff_s=2.0, timeout_s=60.0)` | async client; retries transport errors, 429 and 5xx |
+| `IngvClient(client=None, *, send=None, retries=3, backoff_s=2.0, max_backoff_s=60.0, timeout_s=60.0)` | async client; retries transport errors, 429 and 5xx (`limen_common.http`, `Retry-After` honoured) |
 | `IngvClient.events(start, end, *, bbox=ITALY, min_magnitude=None, max_depth_km=None, limit=None, updated_after=None)` | earthquakes, newest first |
 | `IngvClient.shakemap(event_id)` / `.shakemap_xml(event_id)` | the parsed grid, or the raw bytes; `None` if there is no map |
 | `IngvClient.uncertainty(event_id)` | the map's standard deviation, as a `ShakeGrid` |
@@ -479,6 +507,10 @@ three earthquakes, and live from INGV.
 | `parse_events(geojson)` / `parse_event(feature)` → `Event` | pure parsers of the FDSN answer |
 | `event_query(...)`, `shakemap_grid_url(id)`, `shakemap_product_url(id, name)` | the requests, without sending them |
 | `trust_at(grid, lon, lat, *, uncertainty, stations, radius_km)` → `Trust` | the value, its 68 % range, the nearest recording station, the map's version |
+| `Trust.reliability`, `PgaValue.reliability` | the same on the scale of `limen_common.Reliability` |
+| `sample_pga(grid, points, *, uncertainty=None)` → `(key, PgaValue)` | PGA at many points with sigma, map status and version, `estimated=False` |
+| `estimate_pga(event, lon, lat, *, site_class="A", mechanism=None)` → `Estimate` | PGA from the Bindi et al. (2011) model when there is no map, `estimated=True` |
+| `estimate_points(event, points, ...)`, `bindi_2011_pga(magnitude, distance_km, ...)` | the same at many points; the model alone |
 | `distance_km`, `nearest_stations(stations, lon, lat)` | great-circle distance; the recording stations, nearest first |
 | `find_place(name)` / `places()` → `Place` | the 7,896 Italian municipalities, as the point of their town |
 | `shaking_facts(grid, lon, lat, ...)` | what a point felt, as data with units in the keys |
@@ -491,7 +523,7 @@ three earthquakes, and live from INGV.
 | `describe(facts, language="en")` | the facts as a sentence, written by code |
 | `check_text(text, facts)` → `list[Misquote]` | numbers invented, in the wrong unit, wrongly rounded |
 | `check_facts(text, facts)` | the same as JSON: `{"misquotes": [...], "faithful": bool}` |
-| `ShakeMapStore(root)`, `fetch(client, store, id)` | every version of a map, kept on disk |
+| `ShakeMapStore(root)`, `fetch(client, store, id)` | every version of a map, kept on disk (`$INGV_SHAKEMAP_DATA_DIR`, `$DATA_ROOT/ingv-shakemap` or `~/.cache/ingv-shakemap`) |
 | `version_key(id, version, name)`, `is_newer(info, stored_version)` | a key that carries the version; is the published map newer than yours |
 | `IngvError`, `GridError` | the only exceptions; `GridError` is also a `ValueError` |
 

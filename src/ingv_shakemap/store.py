@@ -17,8 +17,10 @@ it has seen::
 * :func:`fetch` downloads the current version of an event into a store,
   once.
 
-The root is ``$DATA_ROOT/ingv-shakemap`` when ``DATA_ROOT`` is set (the root
-shared with Limen and the other libraries), else ``~/.cache/ingv-shakemap``.
+The root follows the rule every Limen library shares
+(:func:`limen_common.data_dir`): ``$INGV_SHAKEMAP_DATA_DIR`` for this library
+alone, else ``$DATA_ROOT/ingv-shakemap`` (the root shared with Limen and the
+other libraries), else, as before, ``~/.cache/ingv-shakemap``.
 """
 
 from __future__ import annotations
@@ -29,6 +31,8 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
+
+from limen_common.paths import atomic_write, data_dir, env_name
 
 from ingv_shakemap.errors import IngvError
 from ingv_shakemap.grid import ShakeGrid, parse_grid
@@ -63,12 +67,15 @@ def is_newer(info: ShakeMapInfo, stored_version: int | None) -> bool:
     return stored_version is None or (info.version or 0) > stored_version
 
 
+#: The library's name in the shared data folder.
+LIB = "ingv-shakemap"
+
+
 def default_root(environ: Mapping[str, str] = os.environ) -> Path:
-    """``$DATA_ROOT/ingv-shakemap``, or ``~/.cache/ingv-shakemap``."""
-    shared = environ.get("DATA_ROOT")
-    if shared:
-        return Path(shared) / "ingv-shakemap"
-    return Path.home() / ".cache" / "ingv-shakemap"
+    """``$INGV_SHAKEMAP_DATA_DIR``, ``$DATA_ROOT/ingv-shakemap``, or ``~/.cache/ingv-shakemap``."""
+    if environ.get(env_name(LIB)) or environ.get("DATA_ROOT"):
+        return data_dir(LIB, environ=environ)
+    return Path.home() / ".cache" / LIB
 
 
 class ShakeMapStore:
@@ -111,12 +118,7 @@ class ShakeMapStore:
 
     def write(self, event_id: str | int, version: int, name: str, content: bytes) -> Path:
         """Keep a file of one version. Written whole or not at all."""
-        path = self.path(event_id, version, name)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        partial = path.with_name(path.name + ".part")
-        partial.write_bytes(content)
-        partial.replace(path)
-        return path
+        return atomic_write(self.path(event_id, version, name), content)
 
     def grid(self, event_id: str | int, version: int, name: str = "grid.xml") -> ShakeGrid | None:
         """The grid (or, with ``name``, the uncertainty) of one version, parsed."""

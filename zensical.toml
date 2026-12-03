@@ -21,6 +21,7 @@ nav = [
     { "ShakeMap products" = "api/products.md" },
     { "Events (FDSN)" = "api/events.md" },
     { "How far to trust a value" = "api/trust.md" },
+    { "When there is no map" = "api/estimate.md" },
     { "Municipalities" = "api/places.md" },
     { "Keeping the versions" = "api/store.md" },
     { "Facts (for tools and models)" = "api/facts.md" },
